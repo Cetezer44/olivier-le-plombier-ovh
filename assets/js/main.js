@@ -161,9 +161,10 @@
     ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, cancel, { passive: true }); });
     function scrollToEl(el) {
       var header = document.querySelector('.header');
-      var offset = (header ? header.offsetHeight : 0) + 12;
+      // Arrivée pile sous le header collant (hauteur réelle, sans marge)
+      var offset = header ? header.getBoundingClientRect().height : 0;
       var start = window.scrollY;
-      var end = Math.max(0, Math.min(el.getBoundingClientRect().top + start - offset, document.documentElement.scrollHeight - innerHeight));
+      var end = Math.max(0, Math.min(Math.round(el.getBoundingClientRect().top + start - offset), document.documentElement.scrollHeight - innerHeight));
       var dist = end - start;
       if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, end); return; }
       // Durée proportionnelle à la distance : douce sur les longs trajets, vive sur les courts
