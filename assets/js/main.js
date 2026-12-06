@@ -205,15 +205,18 @@
         if (anim) anim.cancel();
         if (!det.open) {
           det.open = true;
-          var h = body.offsetHeight;
-          anim = body.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+          var pb = getComputedStyle(body).paddingBottom;
+          var h = body.getBoundingClientRect().height;
+          anim = body.animate([{ height: '0px', paddingBottom: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', paddingBottom: pb, opacity: 1, transform: 'none' }], { duration: 380, easing: EASE, fill: 'backwards' });
           body.style.overflow = 'hidden';
           anim.onfinish = function () { body.style.overflow = ''; anim = null; };
         } else {
-          var h2 = body.offsetHeight;
+          var pb = getComputedStyle(body).paddingBottom;
+          var h2 = body.getBoundingClientRect().height;
           body.style.overflow = 'hidden';
-          anim = body.animate([{ height: h2 + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: EASE });
-          anim.onfinish = function () { det.open = false; body.style.overflow = ''; anim = null; };
+          // fill: 'forwards' : la réponse reste repliée jusqu'à la fermeture (pas de réapparition d'une image)
+          anim = body.animate([{ height: h2 + 'px', paddingBottom: pb, opacity: 1 }, { height: '0px', paddingBottom: '0px', opacity: 0 }], { duration: 300, easing: EASE, fill: 'forwards' });
+          anim.onfinish = function () { det.open = false; body.style.overflow = ''; var a = anim; anim = null; requestAnimationFrame(function () { a.cancel(); }); };
         }
       });
     });

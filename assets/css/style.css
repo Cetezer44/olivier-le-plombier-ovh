@@ -384,3 +384,8 @@ html.is-noel,html.is-noel body{overflow:hidden!important;overscroll-behavior:non
 .faq summary i svg{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .faq summary i{transition:background .3s}
 @media (prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}}
+/* FAQ : pas de flash au toucher / clic */
+.faq summary{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;outline:none}
+.faq summary:focus{outline:none}
+.faq summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:8px}
+.faq details[open]>summary~p{will-change:height,opacity}
