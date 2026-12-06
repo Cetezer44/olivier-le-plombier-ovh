@@ -192,6 +192,55 @@
     });
   })();
 
+  /* ---------- FAQ : ouverture / fermeture animées ---------- */
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('animate' in Element.prototype)) return;
+    var EASE = 'cubic-bezier(.2,.7,.2,1)';
+    Array.prototype.forEach.call(document.querySelectorAll('.faq details'), function (det) {
+      var sum = det.querySelector('summary'), body = det.querySelector('p');
+      var anim = null;
+      sum.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (anim) anim.cancel();
+        if (!det.open) {
+          det.open = true;
+          var h = body.offsetHeight;
+          anim = body.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+          body.style.overflow = 'hidden';
+          anim.onfinish = function () { body.style.overflow = ''; anim = null; };
+        } else {
+          var h2 = body.offsetHeight;
+          body.style.overflow = 'hidden';
+          anim = body.animate([{ height: h2 + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: EASE });
+          anim.onfinish = function () { det.open = false; body.style.overflow = ''; anim = null; };
+        }
+      });
+    });
+  })();
+
+  /* ---------- Apparitions légères au défilement ---------- */
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var groups = [
+      '.section__head', '.services li', '.infos .info', '.tarifs__head', '.carte > div', '.pill-note',
+      '.devis__intro', '.form > *', '.faq__aside', '.faq details', '.footer__top', '.footer__bottom',
+      '.legal-top', '.legal-card'
+    ];
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    groups.forEach(function (sel) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el, i) {
+        if (el.closest('.hero-wrap')) return;
+        el.setAttribute('data-reveal', '');
+        el.style.transitionDelay = Math.min(i, 6) * 70 + 'ms'; // léger décalage en cascade
+        io.observe(el);
+      });
+    });
+  })();
+
   /* ---------- Formulaire ---------- */
   var form = document.getElementById('form');
   if (form) {
