@@ -57,7 +57,7 @@ def head(title, desc, page, canonical, extra=''):
         meta = f'''<title>olivierleplombier.fr</title>
 <meta name="description" content="Ce nom de domaine a été réservé.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f4f5f7">
+<meta name="theme-color" content="#f4f5f7" data-real-content="#F04047">
 <meta property="og:title" content="olivierleplombier.fr">
 <meta property="og:description" content="Ce nom de domaine a été réservé.">
 <link rel="icon" href="{NEUTRAL_ICON}" data-real-href="/favicon.svg" type="image/svg+xml">

@@ -110,6 +110,7 @@
         d.classList.remove('is-locked');
         if (d.getAttribute('data-real-title')) document.title = d.getAttribute('data-real-title');
         Array.prototype.forEach.call(document.querySelectorAll('link[data-real-href]'), function (l) { l.href = l.getAttribute('data-real-href'); });
+        Array.prototype.forEach.call(document.querySelectorAll('meta[data-real-content]'), function (m) { m.setAttribute('content', m.getAttribute('data-real-content')); });
         parking.classList.add('is-gone');
         setTimeout(function () { parking.hidden = true; }, 450);
         playNoel();
@@ -124,6 +125,9 @@
     trigger.addEventListener('blur', stop);
     trigger.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   } else {
+    Array.prototype.forEach.call(document.querySelectorAll('meta[data-real-content]'), function (m) { m.setAttribute('content', m.getAttribute('data-real-content')); });
+    if (d.getAttribute('data-real-title')) document.title = d.getAttribute('data-real-title');
+    Array.prototype.forEach.call(document.querySelectorAll('link[data-real-href]'), function (l) { l.href = l.getAttribute('data-real-href'); });
     if (parking) parking.hidden = true;
     if (loader && d.classList.contains('show-loader')) playLoader();
     else if (loader) loader.hidden = true;
