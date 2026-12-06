@@ -106,16 +106,25 @@ $btn = function (string $href, string $label, bool $fill) use ($red, $cream, $fo
 $h = fn(string $s): string => h($s);
 $site = SITE_URL;
 $tags = '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' . $pill($besoin, true) . ($ville !== '' ? $pill($ville, false) : '') . ($photo ? $pill('Photo jointe', false) : '') . '</tr></table>';
-$photoBlock = $photo ? "<tr><td style=\"padding:0 0 20px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:14px\"><tr><td style=\"padding:14px 16px;font-size:14px;color:$ink;$font\"><b>📎 " . h($photo['name']) . "</b><br><span style=\"opacity:.6;font-size:12px\">Photo envoyée par le client · " . ($photo['size'] >= 1048576 ? number_format($photo['size'] / 1048576, 1, ',', ' ') . ' Mo' : max(1, (int)round($photo['size'] / 1024)) . ' Ko') . " — en pièce jointe</span></td></tr></table></td></tr>" : '';
+$photoBlock = $photo ? "<tr><td style=\"padding:0 0 20px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" class=\"olp-card\" bgcolor=\"#ffffff\" style=\"background:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:14px\"><tr><td style=\"padding:14px 16px;font-size:14px;color:$ink;$font\"><b>📎 " . h($photo['name']) . "</b><br><span style=\"opacity:.6;font-size:12px\">Photo envoyée par le client · " . ($photo['size'] >= 1048576 ? number_format($photo['size'] / 1048576, 1, ',', ' ') . ' Mo' : max(1, (int)round($photo['size'] / 1024)) . ' Ko') . " — en pièce jointe</span></td></tr></table></td></tr>" : '';
 
 $html = <<<HTML
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{$h($subject)}</title></head>
-<body style="margin:0;padding:0;background:#f2f2f2">
+<html lang="fr" style="color-scheme:light only;background:$cream"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><meta name="format-detection" content="telephone=no">
+<title>{$h($subject)}</title>
+<style>:root{color-scheme:light only;supported-color-schemes:light only}
+body,.olp-bg{background:$cream!important;background-image:linear-gradient($cream,$cream)!important}
+.olp-card{background:#ffffff!important;background-image:linear-gradient(#ffffff,#ffffff)!important}
+.olp-red{background:$red!important;background-image:linear-gradient($red,$red)!important}
+a[x-apple-data-detectors],u+#body a,#MessageViewBody a{color:inherit!important;text-decoration:none!important}
+@media (prefers-color-scheme:dark){body,.olp-bg{background:$cream!important}.olp-card{background:#ffffff!important}.olp-red{background:$red!important}}
+[data-ogsc] .olp-bg,[data-ogsb] .olp-bg{background:$cream!important}</style></head>
+<body id="body" class="olp-bg" bgcolor="$cream" style="margin:0;padding:0;background:$cream;background-image:linear-gradient($cream,$cream)">
 <div style="display:none;max-height:0;overflow:hidden">{$h($telAff)} · {$h(mb_substr($message, 0, 90))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:$cream;border-radius:20px;overflow:hidden">
-  <tr><td style="background:$red;padding:24px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="olp-bg" bgcolor="$cream" style="background:$cream;background-image:linear-gradient($cream,$cream)"><tr><td align="center" class="olp-bg" bgcolor="$cream" style="padding:24px 12px;background:$cream">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="olp-bg" bgcolor="$cream" style="width:100%;max-width:600px;background:$cream;background-image:linear-gradient($cream,$cream);border-radius:20px;overflow:hidden">
+  <tr><td class="olp-red" bgcolor="$red" style="background:$red;background-image:linear-gradient($red,$red);padding:24px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
       <td style="padding-right:14px"><img src="{$site}/apple-touch-icon.png" width="48" height="48" alt="" style="display:block;border-radius:24px"></td>
       <td style="$font color:$cream"><div style="font-size:24px;font-weight:bold;letter-spacing:-.5px;line-height:1.15">Nouvelle demande</div><div style="font-size:14px;opacity:.85">depuis le formulaire du site</div></td>
@@ -125,10 +134,10 @@ $html = <<<HTML
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr><td style="padding:0 0 12px">$tags</td></tr>
       <tr><td style="padding:0 0 20px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:18px"><tr><td style="padding:20px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="olp-card" bgcolor="#ffffff" style="background:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);border-radius:18px"><tr><td style="padding:20px">
           <div style="$font font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:$red">Client</div>
           <div style="$font font-size:22px;font-weight:bold;color:$ink;padding:6px 0 4px">{$h($nom)}</div>
-          <a href="tel:{$h($telIntl)}" style="$font font-size:30px;font-weight:bold;color:$red;letter-spacing:-.5px">📞 {$h($telAff)}</a>
+          <a href="tel:{$h($telIntl)}" style="$font font-size:30px;font-weight:bold;color:$red;letter-spacing:-.5px;text-decoration:none"><span style="color:$red;text-decoration:none">📞 {$h($telAff)}</span></a>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px">
             {$row('Ville', $ville !== '' ? $ville : '—')}
             {$row('Besoin', $besoin)}
