@@ -68,9 +68,17 @@
   function playNoel() {
     var noel = document.getElementById('noel');
     if (!noel) { d.classList.add('show-loader'); playLoader(); return; }
+    // Écran figé : pas de défilement tant qu'il est affiché
+    d.classList.add('is-noel');
+    var block = function (e) { e.preventDefault(); };
+    document.addEventListener('touchmove', block, { passive: false });
+    document.addEventListener('wheel', block, { passive: false });
+    window.scrollTo(0, 0);
     noel.hidden = false;
-    // Logo au bonnet : fixe, dans la pose du logo (roue levée), sans animation
+    noel.setAttribute('tabindex', '0');
+    setTimeout(function () { noel.focus({ preventScroll: true }); }, 50);
     var done = false;
+    // Le loader se lance au clic (ou toucher, Entrée, Espace) sur l'écran
     var next = function () {
       if (done) return; done = true;
       noel.classList.add('is-fading');
@@ -79,10 +87,13 @@
         d.classList.add('show-loader');
         playLoader();
         noel.hidden = true;
+        d.classList.remove('is-noel');
+        document.removeEventListener('touchmove', block);
+        document.removeEventListener('wheel', block);
       }, 950);
     };
-    var t = setTimeout(next, 5600);
-    noel.addEventListener('click', function () { clearTimeout(t); next(); });
+    noel.addEventListener('click', next);
+    noel.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
   }
 
   if (d.classList.contains('is-locked') && parking) {

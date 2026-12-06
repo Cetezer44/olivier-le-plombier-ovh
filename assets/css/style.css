@@ -368,3 +368,8 @@ html.is-locked .parking{position:fixed;inset:0;z-index:110;display:flex;flex-dir
 .noel__sign{position:absolute;left:0;right:0;bottom:80px;font-size:20px;font-weight:400;letter-spacing:-.04em;z-index:1;animation:noelIn 1s var(--ease) .6s both;transition:opacity .5s}
 .noel.is-fading .noel__sign{opacity:0}
 @media (min-width:1024px){.noel__logo{width:321px}.noel__title{font-size:56px}.noel__title span{font-size:31px}.noel__sign{bottom:54px}}
+/* Écran de Noël : image aux proportions fixes, page figée, lancement au clic */
+img.noel__logo{display:block;width:259px;max-width:70vw;height:auto;aspect-ratio:782/800;object-fit:contain}
+@media (min-width:1024px){img.noel__logo{width:321px}}
+html.is-noel,html.is-noel body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+.noel{touch-action:none;outline:none}

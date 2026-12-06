@@ -3,9 +3,13 @@
 Usage : python3 _src/build_pages.py   (depuis la racine du dépôt)
 Modifier les textes ici, puis relancer le script : index.html, mentions-legales.html,
 confidentialite.html et 404.html sont réécrits."""
-import json, os
+import json, os, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def V(path):
+    """Ajoute ?v=<empreinte> pour forcer le navigateur à recharger un fichier modifié."""
+    with open(os.path.join(ROOT, path.lstrip('/')), 'rb') as f:
+        return path + '?v=' + hashlib.md5(f.read()).hexdigest()[:8]
 TEL, TEL_H = '+33623476708', '06 23 47 67 08'
 MAIL = 'olivierleplombier.contact@gmail.com'
 SITE = 'https://www.olivierleplombier.fr'
@@ -84,15 +88,15 @@ def head(title, desc, page, canonical, extra=''):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {meta}<link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/js/config.js"></script>
-<link rel="stylesheet" href="/assets/css/style.css">
+<script src="{V('/assets/js/config.js')}"></script>
+<link rel="stylesheet" href="{V('/assets/css/style.css')}">
 {extra}</head>
 <body>
 ''' + (PARKING + NOEL if PRIVE else '')
 
-NOEL = '''<div class="noel" id="noel" role="dialog" aria-label="Joyeux Noël" hidden>
+NOEL = f'''<div class="noel" id="noel" role="dialog" aria-label="Joyeux Noël" hidden>
   <div class="noel__snow" aria-hidden="true"></div>
-  <picture class="noel__logo"><source srcset="/assets/img/logo-noel.webp" type="image/webp"><img src="/assets/img/logo-noel.png" alt="Olivier sur son triporteur, coiffé d’un bonnet de Noël" width="391" height="400"></picture>
+  <img class="noel__logo" src="{V('/assets/img/logo-noel.webp')}" alt="Olivier sur son triporteur, coiffé d’un bonnet de Noël" width="782" height="800">
   <p class="noel__title"><strong>Joyeux Noël</strong><span>beau Plombier</span></p>
   <p class="noel__sign">Charles</p>
 </div>
@@ -121,7 +125,7 @@ def header(home):
 <a class="sr-only" href="#main">Aller au contenu</a>
 <header class="header">
   <div class="header__in">
-    <a class="brand" href="/" aria-label="Olivier le plombier — accueil"><img src="/assets/img/totem-header.png" alt="" width="48" height="48"><span>Olivier le plombier</span></a>
+    <a class="brand" href="/" aria-label="Olivier le plombier — accueil"><img src="{V('/assets/img/totem-header.png')}" alt="" width="48" height="48"><span>Olivier le plombier</span></a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="{h}#prestations">Prestations</a><a href="{h}#tarifs">Tarifs</a><a href="{h}#devis">Devis</a><a href="{h}#faq">FAQ</a>
     </nav>
@@ -133,7 +137,7 @@ def header(home):
 </header>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
   <div class="menu__top">
-    <img src="/assets/img/totem-menu.png" alt="" width="48" height="48">
+    <img src="{V('/assets/img/totem-menu.png')}" alt="" width="48" height="48">
     <button class="menu__close" id="menuClose" type="button" aria-label="Fermer le menu">{icon('close')}</button>
   </div>
   <div class="menu__body">
@@ -155,7 +159,7 @@ def header(home):
 
 FOOTER = f'''<footer class="footer">
   <div class="footer__top">
-    <img class="footer__logo" src="/assets/img/logo-creme.svg" alt="Olivier le plombier" width="160" height="160" loading="lazy">
+    <img class="footer__logo" src="{V('/assets/img/logo-creme.svg')}" alt="Olivier le plombier" width="160" height="160" loading="lazy">
     <div class="footer__contact">
       <a class="footer__num" href="tel:{TEL}">{TEL_H}</a>
       <a class="footer__mail" href="mailto:{MAIL}">{MAIL}</a>
@@ -170,8 +174,8 @@ FOOTER = f'''<footer class="footer">
   </div>
 </footer>
 </div>
-<script src="/assets/js/logo.js" defer></script>
-<script src="/assets/js/main.js" defer></script>
+<script src="{V('/assets/js/logo.js')}" defer></script>
+<script src="{V('/assets/js/main.js')}" defer></script>
 </body>
 </html>
 '''

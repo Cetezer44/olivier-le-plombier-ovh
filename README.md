@@ -25,7 +25,7 @@ Tant que `LOCKED: true` (`assets/js/config.js`) et `PRIVE = True` (`_src/build_p
 affiche une page neutre, hors charte, « Ce nom de domaine a été réservé » : titre d'onglet, favicon
 et aperçus de lien ne révèlent rien.
 **Pour entrer : rester appuyé 6 secondes sur l'icône globe** (un fin cercle se remplit). Ensuite
-l'écran « Joyeux Noël mon beau Plombier » (fond rouge, logo au bonnet) s'affiche ~5 s (un toucher le passe), le fond passe au beige, le loader se joue, puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
+l'écran « Joyeux Noël mon beau Plombier » (fond rouge, logo au bonnet) reste affiché, sans défilement possible, jusqu'à un toucher ou un clic, le fond passe au beige, le loader se joue, puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
 maintenir Espace ou Entrée sur l'icône.
 
 > Ce verrou est visuel : le contenu reste dans le code source de la page. Il suffit pour garder
@@ -71,3 +71,9 @@ Les e-mails du formulaire partent de `no-reply@olivierleplombier.fr`.
 ```bash
 php -S 127.0.0.1:8080
 ```
+
+## Cache des navigateurs
+
+Les fichiers CSS, JS et images sont appelés avec un numéro de version (`?v=…`, empreinte du
+contenu) calculé par `_src/build_pages.py`. Après toute modification d'un de ces fichiers,
+relancer le script pour que les visiteurs reçoivent la nouvelle version.
