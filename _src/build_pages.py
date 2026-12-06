@@ -30,6 +30,7 @@ I = {
  'camera': '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
  'arrow': '<path d="M5 12h14M12 5l7 7-7 7"/>', 'plus': '<path d="M5 12h14M12 5v14"/>',
  'check': '<path d="M20 6 9 17l-5-5"/>', 'burger': '<path d="M4 7h16M4 12h16M4 17h16"/>', 'close': '<path d="M18 6 6 18M6 6l12 12"/>',
+ 'devis': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
  'userplus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
 }
 def icon(k, cls=''): return ic(I[k], cls)
@@ -91,8 +92,9 @@ def head(title, desc, page, canonical, extra=''):
 
 NOEL = '''<div class="noel" id="noel" role="dialog" aria-label="Joyeux Noël" hidden>
   <div class="noel__snow" aria-hidden="true"></div>
-  <div class="noel__logo" id="noelLogo"></div>
-  <p class="noel__title"><span>Joyeux Noël</span><span>mon beau Plombier</span></p>
+  <picture class="noel__logo"><source srcset="/assets/img/logo-noel.webp" type="image/webp"><img src="/assets/img/logo-noel.png" alt="Olivier sur son triporteur, coiffé d’un bonnet de Noël" width="391" height="400"></picture>
+  <p class="noel__title"><strong>Joyeux Noël</strong><span>beau Plombier</span></p>
+  <p class="noel__sign">Charles</p>
 </div>
 '''
 
@@ -104,16 +106,12 @@ PARKING = '''<div class="parking" id="parking">
     </div>
     <p class="parking__domain">olivierleplombier.fr</p>
     <h1>Ce nom de domaine a été réservé</h1>
-    <p class="parking__text">Le site associé est en cours de préparation.<br>Revenez bientôt&nbsp;!</p>
   </div>
-  <p class="parking__foot">olivierleplombier.fr · 2026</p>
 </div>
 '''
 
 LOADER = f'''<div class="loader" id="loader" role="dialog" aria-label="Olivier le plombier">
   <div class="loader__logo" id="loaderLogo" aria-label="Logo Olivier le plombier"></div>
-  <div class="loader__bar" aria-hidden="true"><i></i></div>
-  <p class="loader__foot">Olivier le plombier · Marseille</p>
 </div>
 '''
 
@@ -123,7 +121,7 @@ def header(home):
 <a class="sr-only" href="#main">Aller au contenu</a>
 <header class="header">
   <div class="header__in">
-    <a class="brand" href="/" aria-label="Olivier le plombier — accueil"><img src="/assets/img/totem-rouge.svg" alt="" width="48" height="48"><span>Olivier le plombier</span></a>
+    <a class="brand" href="/" aria-label="Olivier le plombier — accueil"><img src="/assets/img/totem-header.png" alt="" width="48" height="48"><span>Olivier le plombier</span></a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="{h}#prestations">Prestations</a><a href="{h}#tarifs">Tarifs</a><a href="{h}#devis">Devis</a><a href="{h}#faq">FAQ</a>
     </nav>
@@ -135,7 +133,7 @@ def header(home):
 </header>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
   <div class="menu__top">
-    <img src="/assets/img/totem-creme.svg" alt="" width="48" height="48">
+    <img src="/assets/img/totem-menu.png" alt="" width="48" height="48">
     <button class="menu__close" id="menuClose" type="button" aria-label="Fermer le menu">{icon('close')}</button>
   </div>
   <div class="menu__body">
@@ -212,7 +210,7 @@ def index():
         <a class="btn btn--cream" href="tel:{TEL}">{icon('phone')}Appeler Olivier</a>
         <div class="contact__row">
           <a class="btn btn--ghost-cream" href="sms:{TEL}">{icon('sms')}SMS</a>
-          <a class="btn btn--ghost-cream" href="mailto:{MAIL}">{icon('mail')}E-mail</a>
+          <a class="btn btn--ghost-cream" href="#devis">{icon('devis')}Devis</a>
         </div>
       </div>
       <div class="contact__meta">

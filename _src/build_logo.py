@@ -222,6 +222,8 @@ js = r'''/* Logo animé « Olivier le plombier » — version validée le 6 déc
       play: function () { if (running || reduce) return; running = true; t0 = performance.now(); raf = requestAnimationFrame(loop); },
       pause: function () { if (!running) return; running = false; cancelAnimationFrame(raf); offset += (performance.now() - t0) / 1000; },
       seek: draw,
+      time: function () { return running ? (performance.now() - t0) / 1000 + offset : offset; },
+      sync: function (t) { offset = t; t0 = performance.now(); draw(t); },
       svg: root
     };
     draw(reduce ? 2.7 : offset);

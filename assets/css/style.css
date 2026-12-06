@@ -350,3 +350,21 @@ html.is-locked .parking{position:fixed;inset:0;z-index:110;display:flex;flex-dir
 .loader--cream .loader__bar{background:rgba(240,64,71,.2)}
 .loader--cream .loader__bar i{background:var(--red)}
 .loader--cream .loader__foot{color:rgba(240,64,71,.75)}
+
+/* ===== Révision d'après les maquettes (6 déc.) ===== */
+/* Loader : toujours beige, logo rouge animé seul */
+.loader{background:var(--cream);transition:background-color .9s cubic-bezier(.65,0,.35,1),opacity .4s,visibility .4s}
+.loader__logo{--fg:var(--red);--bg:var(--cream);will-change:transform}
+.loader__logo .olp-logo .bg{transition:fill .5s}
+.loader.is-flying{background-color:rgba(250,232,215,0)}
+.loader--cream .loader__logo{animation:none}
+.hero__logo.is-waiting{opacity:0}
+/* Écran de Noël */
+.noel__logo{width:259px;animation:noelIn .9s var(--ease) both}
+.noel__logo img{width:100%;height:auto;display:block}
+.noel__title{font-size:45px;line-height:1.15;letter-spacing:-.04em;font-weight:700}
+.noel__title strong{display:block;font-weight:700}
+.noel__title span{display:block;font-size:25px;font-weight:300;letter-spacing:-.03em;margin-top:4px}
+.noel__sign{position:absolute;left:0;right:0;bottom:80px;font-size:20px;font-weight:400;letter-spacing:-.04em;z-index:1;animation:noelIn 1s var(--ease) .6s both;transition:opacity .5s}
+.noel.is-fading .noel__sign{opacity:0}
+@media (min-width:1024px){.noel__logo{width:321px}.noel__title{font-size:56px}.noel__title span{font-size:31px}.noel__sign{bottom:54px}}

@@ -9,7 +9,8 @@
   };
 
   /* ---------- Logo animé en haut de page ---------- */
-  if (window.OLPLogo) Array.prototype.forEach.call(document.querySelectorAll('.hero__logo'), function (el) { OLPLogo.mount(el); });
+  var heroLogos = [];
+  if (window.OLPLogo) Array.prototype.forEach.call(document.querySelectorAll('.hero__logo'), function (el) { heroLogos.push({ el: el, anim: OLPLogo.mount(el) }); });
 
   /* ---------- Loader et page leurre « domaine réservé » ---------- */
   var loader = document.getElementById('loader');
@@ -28,14 +29,39 @@
       d.classList.add('no-loader');
     }, 650);
   }
+  /* Le logo du loader rejoint en douceur sa place dans l'accueil, l'animation continue sans coupure */
+  function flyToHero() {
+    var target = null;
+    heroLogos.forEach(function (h) { if (h.el.offsetParent !== null) target = h; });
+    var from = loaderHost && loaderHost.getBoundingClientRect();
+    var to = target && target.el.getBoundingClientRect();
+    if (!target || !from || !from.width || window.scrollY > 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroLogos.forEach(function (h) { h.el.classList.remove('is-waiting'); });
+      closeLoader(); return;
+    }
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var k = to.width / from.width;
+    loader.classList.add('is-flying');
+    loaderHost.style.transition = 'transform .9s cubic-bezier(.65,0,.35,1)';
+    loaderHost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+    setTimeout(function () {
+      if (loaderAnim) target.anim.sync(loaderAnim.time());
+      heroLogos.forEach(function (h) { h.el.classList.remove('is-waiting'); });
+      loader.hidden = true;
+      if (loaderAnim) loaderAnim.pause();
+      d.classList.remove('show-loader'); d.classList.add('no-loader');
+    }, 920);
+  }
   function playLoader() {
     if (!loader) return;
     loader.hidden = false;
+    heroLogos.forEach(function (h) { h.el.classList.add('is-waiting'); });
     if (loaderHost && window.OLPLogo && !loaderAnim) loaderAnim = OLPLogo.mount(loaderHost, { manual: true });
     if (loaderAnim) loaderAnim.play();
     store.set('olp-seen', '1');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { loader.classList.add('is-loading'); }); });
-    setTimeout(closeLoader, 1900);
+    window.scrollTo(0, 0);
+    setTimeout(flyToHero, 2200);
   }
 
   /* Écran « Joyeux Noël mon beau Plombier » → fond beige → loader → site */
@@ -44,7 +70,6 @@
     if (!noel) { d.classList.add('show-loader'); playLoader(); return; }
     noel.hidden = false;
     // Logo au bonnet : fixe, dans la pose du logo (roue levée), sans animation
-    if (window.OLPLogo) OLPLogo.mount(document.getElementById('noelLogo'), { manual: true, hat: true }).seek(2.7);
     var done = false;
     var next = function () {
       if (done) return; done = true;
