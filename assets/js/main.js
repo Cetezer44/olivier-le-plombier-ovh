@@ -38,6 +38,28 @@
     setTimeout(closeLoader, 1900);
   }
 
+  /* Écran « Joyeux Noël mon beau Plombier » → fond beige → loader → site */
+  function playNoel() {
+    var noel = document.getElementById('noel');
+    if (!noel) { d.classList.add('show-loader'); playLoader(); return; }
+    noel.hidden = false;
+    // Logo au bonnet : fixe, dans la pose du logo (roue levée), sans animation
+    if (window.OLPLogo) OLPLogo.mount(document.getElementById('noelLogo'), { manual: true, hat: true }).seek(2.7);
+    var done = false;
+    var next = function () {
+      if (done) return; done = true;
+      noel.classList.add('is-fading');
+      setTimeout(function () {
+        if (loader) loader.classList.add('loader--cream');
+        d.classList.add('show-loader');
+        playLoader();
+        noel.hidden = true;
+      }, 950);
+    };
+    var t = setTimeout(next, 5600);
+    noel.addEventListener('click', function () { clearTimeout(t); next(); });
+  }
+
   if (d.classList.contains('is-locked') && parking) {
     /* Verrou cadeau : appui long (6 s) sur l'icône de la page leurre */
     var trigger = document.getElementById('parkingIcon'), timer = 0;
@@ -48,13 +70,12 @@
       timer = setTimeout(function () {
         store.set('olp-unlocked', '1');
         if (navigator.vibrate) navigator.vibrate(40);
-        // Le site et le loader rouge apparaissent, la page leurre s'efface
-        d.classList.remove('is-locked'); d.classList.add('show-loader');
-        playLoader();
-        parking.classList.add('is-gone');
-        setTimeout(function () { parking.hidden = true; }, 450);
+        d.classList.remove('is-locked');
         if (d.getAttribute('data-real-title')) document.title = d.getAttribute('data-real-title');
         Array.prototype.forEach.call(document.querySelectorAll('link[data-real-href]'), function (l) { l.href = l.getAttribute('data-real-href'); });
+        parking.classList.add('is-gone');
+        setTimeout(function () { parking.hidden = true; }, 450);
+        playNoel();
       }, OLP.HOLD_MS);
     };
     var stop = function () { clearTimeout(timer); parking.classList.remove('is-holding'); };

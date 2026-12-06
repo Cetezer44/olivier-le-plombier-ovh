@@ -87,7 +87,14 @@ def head(title, desc, page, canonical, extra=''):
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra}</head>
 <body>
-''' + (PARKING if PRIVE else '')
+''' + (PARKING + NOEL if PRIVE else '')
+
+NOEL = '''<div class="noel" id="noel" role="dialog" aria-label="Joyeux Noël" hidden>
+  <div class="noel__snow" aria-hidden="true"></div>
+  <div class="noel__logo" id="noelLogo"></div>
+  <p class="noel__title"><span>Joyeux Noël</span><span>mon beau Plombier</span></p>
+</div>
+'''
 
 PARKING = '''<div class="parking" id="parking">
   <div class="parking__card">

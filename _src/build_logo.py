@@ -70,7 +70,7 @@ svg = f'''<svg class="olp-logo" viewBox="0 0 566.93 566.93" role="img" aria-labe
 <path class="fg" d="{TYPO}"/>
 <g id="P-trike"><g>
 <g clip-path="url(#P-cAbove)"><g clip-path="url(#P-cBody)"><use href="#P-sil" class="bg"/><use href="#P-art" class="fg"/></g></g>
-<g clip-path="url(#P-cTire)"><circle cx="162.82" cy="361.03" r="38.05" class="fg"/></g>
+<!--HAT--><g clip-path="url(#P-cTire)"><circle cx="162.82" cy="361.03" r="38.05" class="fg"/></g>
 <g clip-path="url(#P-cHr)"><rect x="120" y="320" width="80" height="80" class="bg"/><use id="P-spR" href="#P-spokes" transform="translate(160.18 358.15)"/></g>
 <polygon points="{HR}" class="sfg" stroke-width="0.7"/>
 <g clip-path="url(#P-cStay)"><path d="{STAY}" class="bg stroke-fg" style="stroke-width:7.6;stroke-linejoin:round;paint-order:stroke"/></g>
@@ -95,12 +95,19 @@ js = r'''/* Logo animé « Olivier le plombier » — version validée le 6 déc
    Couleurs pilotées par les variables CSS --fg (logo) et --bg (aplat de fond) du conteneur. */
 (function () {
   var SVG = __SVG__;
+  /* Bonnet de Noël (option { hat: true }) : posé sur la casquette, suit les mouvements d'Olivier */
+  var HAT = '<g class="olp-hat" style="stroke-width:4.3;stroke-linejoin:round;stroke-linecap:round">' +
+    '<path class="bg stroke-fg" d="M150 76 C 126 64 98 70 82 92 C 79 97 83 101 88 98 C 102 88 120 86 140 92 Z"/>' +
+    '<path class="bg stroke-fg" d="M106 130 C 106 98 128 72 158 72 C 180 73 191 92 189 114 Z"/>' +
+    '<path class="fg" d="M100 140 C 98 131 103 125 111 123 C 135 117 162 110 185 107 C 193 106 198 111 198 118 C 198 125 194 129 188 130 C 162 133 136 139 112 145 C 106 146 101 145 100 140Z"/>' +
+    '<circle class="fg" cx="84" cy="96" r="12"/>' +
+    '</g>';
   var count = 0;
 
   function mount(host, opts) {
     opts = opts || {};
     var p = 'olp' + (++count);
-    host.innerHTML = SVG.replace(/P-/g, p + '-');
+    host.innerHTML = SVG.replace('<!--HAT-->', opts.hat ? HAT : '').replace(/P-/g, p + '-');
     var root = host.querySelector('svg');
     var $ = function (id) { return root.querySelector('#' + p + '-' + id); };
 

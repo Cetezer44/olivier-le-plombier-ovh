@@ -24,8 +24,8 @@ Conçu et développé par Cété Studio. Hébergé chez OVH, domaine **www.olivi
 Tant que `LOCKED: true` (`assets/js/config.js`) et `PRIVE = True` (`_src/build_pages.py`), le site
 affiche une page neutre, hors charte, « Ce nom de domaine a été réservé » : titre d'onglet, favicon
 et aperçus de lien ne révèlent rien.
-**Pour entrer : rester appuyé 6 secondes sur l'icône globe** (un fin cercle se remplit). Le loader
-rouge se joue puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
+**Pour entrer : rester appuyé 6 secondes sur l'icône globe** (un fin cercle se remplit). Ensuite
+l'écran « Joyeux Noël mon beau Plombier » (fond rouge, logo au bonnet) s'affiche ~5 s (un toucher le passe), le fond passe au beige, le loader se joue, puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
 maintenir Espace ou Entrée sur l'icône.
 
 > Ce verrou est visuel : le contenu reste dans le code source de la page. Il suffit pour garder
