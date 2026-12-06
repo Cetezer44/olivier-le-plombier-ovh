@@ -152,6 +152,45 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('is-open')) shutMenu(true); });
   }
 
+  /* ---------- Défilement doux vers les ancres ---------- */
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }; // easeInOutCubic
+    var raf = 0;
+    var cancel = function () { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, cancel, { passive: true }); });
+    function scrollToEl(el) {
+      var header = document.querySelector('.header');
+      var offset = (header ? header.offsetHeight : 0) + 12;
+      var start = window.scrollY;
+      var end = Math.max(0, Math.min(el.getBoundingClientRect().top + start - offset, document.documentElement.scrollHeight - innerHeight));
+      var dist = end - start;
+      if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, end); return; }
+      // Durée proportionnelle à la distance : douce sur les longs trajets, vive sur les courts
+      var dur = Math.min(1400, Math.max(650, Math.abs(dist) * 0.45));
+      var t0 = performance.now();
+      cancel();
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, start + dist * ease(k));
+        raf = k < 1 ? requestAnimationFrame(step) : 0;
+      })(t0);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href*="#"]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      var url = new URL(a.getAttribute('href'), location.href);
+      if (url.pathname !== location.pathname || !url.hash || url.hash.length < 2) return;
+      var el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!el) return;
+      e.preventDefault();
+      var inMenu = !!a.closest('#menu');
+      // Depuis le menu : on laisse le menu se refermer, puis on glisse
+      setTimeout(function () { scrollToEl(el); }, inMenu ? 380 : 0);
+      if (history.pushState) history.pushState(null, '', url.hash);
+    });
+  })();
+
   /* ---------- Formulaire ---------- */
   var form = document.getElementById('form');
   if (form) {
