@@ -53,7 +53,7 @@
       d.classList.remove('show-loader'); d.classList.add('no-loader');
     }, 920);
   }
-  function playLoader() {
+  function playLoader(extra) {
     if (!loader) return;
     loader.hidden = false;
     heroLogos.forEach(function (h) { h.el.classList.add('is-waiting'); });
@@ -61,7 +61,7 @@
     if (loaderAnim) loaderAnim.play();
     store.set('olp-seen', '1');
     window.scrollTo(0, 0);
-    setTimeout(flyToHero, 2200);
+    setTimeout(flyToHero, 2200 + (extra || 0));
   }
 
   /* Écran « Joyeux Noël mon beau Plombier » → fond beige → loader → site */
@@ -81,11 +81,12 @@
     // Le loader se lance au clic (ou toucher, Entrée, Espace) sur l'écran
     var next = function () {
       if (done) return; done = true;
-      noel.classList.add('is-fading');
+      // Le loader beige se lance dessous, l'écran rouge part vers le haut
+      if (loader) loader.classList.add('loader--cream');
+      d.classList.add('show-loader');
+      playLoader(900);
+      noel.classList.add('is-leaving');
       setTimeout(function () {
-        if (loader) loader.classList.add('loader--cream');
-        d.classList.add('show-loader');
-        playLoader();
         noel.hidden = true;
         d.classList.remove('is-noel');
         document.removeEventListener('touchmove', block);

@@ -25,7 +25,7 @@ Tant que `LOCKED: true` (`assets/js/config.js`) et `PRIVE = True` (`_src/build_p
 affiche une page neutre, hors charte, « Ce nom de domaine a été réservé » : titre d'onglet, favicon
 et aperçus de lien ne révèlent rien.
 **Pour entrer : rester appuyé 6 secondes sur l'icône globe** (un fin cercle se remplit). Ensuite
-l'écran « Joyeux Noël mon beau Plombier » (fond rouge, logo au bonnet) reste affiché, sans défilement possible, jusqu'à un toucher ou un clic, le fond passe au beige, le loader se joue, puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
+l'écran « Joyeux Noël mon beau Plombier » (fond rouge, logo au bonnet) reste affiché, sans défilement possible, jusqu'à un toucher ou un clic, l'écran part vers le haut et découvre le loader beige, puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
 maintenir Espace ou Entrée sur l'icône.
 
 > Ce verrou est visuel : le contenu reste dans le code source de la page. Il suffit pour garder

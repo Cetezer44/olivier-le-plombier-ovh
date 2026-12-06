@@ -373,3 +373,6 @@ img.noel__logo{display:block;width:259px;max-width:70vw;height:auto;aspect-ratio
 @media (min-width:1024px){img.noel__logo{width:321px}}
 html.is-noel,html.is-noel body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
 .noel{touch-action:none;outline:none}
+/* Sortie de l'écran de Noël : glisse vers le haut, sans fondu */
+.noel{transition:transform .9s cubic-bezier(.65,0,.35,1);will-change:transform}
+.noel.is-leaving{transform:translateY(-100%);pointer-events:none}
