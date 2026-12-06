@@ -126,7 +126,7 @@ a[x-apple-data-detectors],u+#body a,#MessageViewBody a{color:inherit!important;t
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" class="olp-bg" bgcolor="$cream" style="width:100%;max-width:600px;background:$cream;background-image:linear-gradient($cream,$cream);border-radius:20px;overflow:hidden">
   <tr><td class="olp-red" bgcolor="$red" style="background:$red;background-image:linear-gradient($red,$red);padding:24px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-      <td style="padding-right:14px"><img src="{$site}/apple-touch-icon.png" width="48" height="48" alt="" style="display:block;border-radius:24px"></td>
+      <td style="padding-right:14px"><img src="cid:totem@olivierleplombier" width="48" height="48" alt="Olivier le plombier" style="display:block;width:48px;height:48px;border:0"></td>
       <td style="$font color:$cream"><div style="font-size:24px;font-weight:bold;letter-spacing:-.5px;line-height:1.15">Nouvelle demande</div><div style="font-size:14px;opacity:.85">depuis le formulaire du site</div></td>
     </tr></table>
   </td></tr>
@@ -184,10 +184,23 @@ $headers .= 'MIME-Version: 1.0' . $eol;
 $headers .= 'X-Mailer: olivierleplombier.fr' . $eol;
 $headers .= 'Content-Type: multipart/mixed; boundary="' . $mixed . '"';
 
-$body  = '--' . $mixed . $eol . 'Content-Type: multipart/alternative; boundary="' . $alt . '"' . $eol . $eol;
+// Logo intégré au message (image en ligne « cid: ») : s'affiche sans charger d'image externe,
+// y compris dans Gmail qui ne lit pas les SVG.
+$related = 'olp-r-' . bin2hex(random_bytes(8));
+$logo    = @file_get_contents(__DIR__ . '/assets/img/totem-menu.png');
+
+$body  = '--' . $mixed . $eol . 'Content-Type: multipart/related; boundary="' . $related . '"' . $eol . $eol;
+$body .= '--' . $related . $eol . 'Content-Type: multipart/alternative; boundary="' . $alt . '"' . $eol . $eol;
 $body .= '--' . $alt . $eol . 'Content-Type: text/plain; charset=UTF-8' . $eol . 'Content-Transfer-Encoding: base64' . $eol . $eol . chunk_split(base64_encode($text)) . $eol;
 $body .= '--' . $alt . $eol . 'Content-Type: text/html; charset=UTF-8' . $eol . 'Content-Transfer-Encoding: base64' . $eol . $eol . chunk_split(base64_encode($html)) . $eol;
 $body .= '--' . $alt . '--' . $eol;
+if ($logo !== false) {
+    $body .= '--' . $related . $eol . 'Content-Type: image/png; name="olivier-le-plombier.png"' . $eol
+           . 'Content-Transfer-Encoding: base64' . $eol . 'Content-ID: <totem@olivierleplombier>' . $eol
+           . 'Content-Disposition: inline; filename="olivier-le-plombier.png"' . $eol . $eol
+           . chunk_split(base64_encode($logo)) . $eol;
+}
+$body .= '--' . $related . '--' . $eol;
 if ($photo) {
     $body .= '--' . $mixed . $eol . 'Content-Type: ' . $photo['mime'] . '; name="' . $photo['name'] . '"' . $eol
            . 'Content-Transfer-Encoding: base64' . $eol . 'Content-Disposition: attachment; filename="' . $photo['name'] . '"' . $eol . $eol
