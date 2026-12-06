@@ -204,7 +204,7 @@ def index():
     <section class="hero" aria-labelledby="h1">
       <div class="hero__logo logo-host mob" id="heroLogo"></div>
       <p class="kicker">Dépannage · Robinetterie · Rénovation</p>
-      <h1 id="h1">Une fuite, une panne, un projet&nbsp;? Olivier arrive.</h1>
+      <h1 id="h1">Une fuite, une panne, un projet plomberie sur Marseille&nbsp;? Olivier arrive.</h1>
       <p class="hero__lead">Plombier à Marseille centre : dépannage, recherche de fuite, robinetterie, chauffe-eau et rénovation.</p>
     </section>
     <section class="contact" aria-label="Contact direct">
