@@ -1,0 +1,50 @@
+# Déploiement automatique sur l'hébergement OVH « olivierleplombier.fr » (offre gratuite, sans Git natif)
+# À chaque push sur main, le site est envoyé en SFTP dans le dossier www/ du multisite.
+# Prérequis : secret de dépôt OVH_SFTP_PASSWORD (mot de passe FTP de l'utilisateur olividl).
+name: Déploiement OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ovh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SFTP_HOST: ftp.cluster129.hosting.ovh.net
+      SFTP_USER: olividl
+      REMOTE_DIR: www
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier le secret
+        env:
+          SFTP_PASSWORD: ${{ secrets.OVH_SFTP_PASSWORD }}
+        run: |
+          if [ -z "$SFTP_PASSWORD" ]; then
+            echo "::error::Ajoutez le secret OVH_SFTP_PASSWORD (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Installer lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Envoyer le site en SFTP
+        env:
+          SFTP_PASSWORD: ${{ secrets.OVH_SFTP_PASSWORD }}
+        run: |
+          lftp -c "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            set net:timeout 30;
+            open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" sftp://$SFTP_HOST;
+            mirror --reverse --delete --verbose --parallel=4 \
+              --exclude-glob .git/ --exclude-glob .github/ --exclude-glob _src/ \
+              --exclude-glob .gitignore --exclude-glob README.md \
+              ./ $REMOTE_DIR/
+          "

@@ -53,8 +53,15 @@ python3 _src/build_pages.py
 
 ## Déploiement
 
-Branche `main` → déploiement Git de l'hébergement OVH (dossier racine du multisite
-www.olivierleplombier.fr). Les e-mails partent de `no-reply@olivierleplombier.fr`.
+L'offre gratuite d'OVH ne propose pas le déploiement Git natif : chaque push sur `main` déclenche
+la GitHub Action `.github/workflows/deploy.yml`, qui envoie le site en SFTP dans le dossier `www/`
+de l'hébergement (`ftp.cluster129.hosting.ovh.net`, utilisateur `olividl`).
+
+**Prérequis (une seule fois)** : dans GitHub → *Settings → Secrets and variables → Actions*, créer le
+secret `OVH_SFTP_PASSWORD` avec le mot de passe FTP de l'hébergement (modifiable dans l'espace
+client OVH → Hébergements → olivierleplombier.fr → FTP - SSH).
+
+Les e-mails du formulaire partent de `no-reply@olivierleplombier.fr`.
 
 ## Tester en local
 
