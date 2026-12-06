@@ -43,7 +43,7 @@ FAQ = [
  ('Intervenez-vous en urgence ?', 'Oui, pour les fuites et dégâts des eaux, Olivier fait son possible pour passer dans la journée. Appelez plutôt qu’écrire : c’est le plus rapide.'),
  ('Dans quel secteur intervenez-vous ?', 'Marseille centre et alentours proches. Vous êtes un peu plus loin ? Appelez, on trouve souvent une solution.'),
  ('Le devis est-il gratuit ?', 'Oui pour les travaux de rénovation et de raccordement. Pour un dépannage, le prix est annoncé avant toute intervention.'),
- ('Comment se passe le paiement ?', 'À la fin de l’intervention, par <span class="todo">[carte, virement, chèque ou espèces — à valider]</span>. Une facture vous est remise systématiquement.'),
+ ('Comment se passe le paiement ?', 'À la fin de l’intervention, par virement ou espèces. Une facture vous est remise systématiquement.'),
  ('Dois-je acheter le matériel ?', 'Non, Olivier peut fournir robinetterie et pièces. Si vous avez déjà votre matériel, il le pose sans problème.'),
 ]
 TARIFS = [
