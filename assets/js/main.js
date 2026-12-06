@@ -1,0 +1,155 @@
+/* Olivier le plombier — interactions : loader / verrou, menu, formulaire */
+(function () {
+  'use strict';
+  var d = document.documentElement;
+  var OLP = window.OLP || { LOCKED: false, HOLD_MS: 6000 };
+  var store = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ---------- Logo animé en haut de page ---------- */
+  if (window.OLPLogo) Array.prototype.forEach.call(document.querySelectorAll('.hero__logo'), function (el) { OLPLogo.mount(el); });
+
+  /* ---------- Loader ---------- */
+  var loader = document.getElementById('loader');
+  var loaderHost = document.getElementById('loaderLogo');
+  var loaderAnim = null;
+
+  function closeLoader() {
+    if (!loader) return;
+    d.classList.remove('is-locked');
+    loader.classList.add('is-done');
+    loader.setAttribute('aria-hidden', 'true');
+    setTimeout(function () {
+      loader.hidden = true;
+      if (loaderAnim) loaderAnim.pause();
+      d.classList.remove('show-loader');
+      d.classList.add('no-loader');
+    }, 650);
+  }
+
+  if (loader && !d.classList.contains('no-loader')) {
+    if (loaderHost && window.OLPLogo) { loaderAnim = OLPLogo.mount(loaderHost, { manual: true }); loaderAnim.play(); }
+
+    if (d.classList.contains('is-locked')) {
+      /* Verrou : appui long de 6 s sur le logo du loader */
+      var timer = 0;
+      var start = function (e) {
+        if (e && e.type === 'keydown') { if (e.repeat || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); }
+        clearTimeout(timer);
+        loader.classList.add('is-holding');
+        timer = setTimeout(function () {
+          store.set('olp-unlocked', '1'); store.set('olp-seen', '1');
+          if (navigator.vibrate) navigator.vibrate(40);
+          loaderHost.removeAttribute('tabindex');
+          closeLoader();
+        }, OLP.HOLD_MS);
+      };
+      var stop = function () { clearTimeout(timer); loader.classList.remove('is-holding'); };
+      loaderHost.setAttribute('tabindex', '0');
+      loaderHost.addEventListener('pointerdown', function (e) { if (loaderHost.setPointerCapture) try { loaderHost.setPointerCapture(e.pointerId); } catch (x) {} start(e); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { loaderHost.addEventListener(ev, stop); });
+      loaderHost.addEventListener('keydown', start);
+      loaderHost.addEventListener('keyup', stop);
+      loaderHost.addEventListener('blur', stop);
+      loaderHost.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      loaderHost.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    } else {
+      /* Site ouvert : le loader se joue une fois par visite */
+      store.set('olp-seen', '1');
+      requestAnimationFrame(function () { loader.classList.add('is-loading'); });
+      setTimeout(closeLoader, 1900);
+    }
+  } else if (loader) {
+    loader.hidden = true;
+  }
+
+  /* ---------- Menu burger ---------- */
+  var menu = document.getElementById('menu');
+  var burger = document.getElementById('burger');
+  if (menu && burger) {
+    var closeBtn = document.getElementById('menuClose');
+    var openMenu = function () {
+      menu.classList.add('is-open'); menu.removeAttribute('inert');
+      burger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () { closeBtn.focus(); }, 50);
+    };
+    var shutMenu = function (focus) {
+      menu.classList.remove('is-open'); menu.setAttribute('inert', '');
+      burger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (focus) burger.focus();
+    };
+    burger.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', function () { shutMenu(true); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) shutMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('is-open')) shutMenu(true); });
+  }
+
+  /* ---------- Formulaire ---------- */
+  var form = document.getElementById('form');
+  if (form) {
+    var tField = form.querySelector('[name="t"]');
+    if (tField) tField.value = String(Date.now());
+
+    var upload = form.querySelector('.upload');
+    var file = form.querySelector('[name="photo"]');
+    if (file) file.addEventListener('change', function () {
+      var label = upload.querySelector('span');
+      if (file.files && file.files[0]) {
+        if (file.files[0].size > 8 * 1024 * 1024) { alert('La photo dépasse 8 Mo. Merci d’en choisir une plus légère.'); file.value = ''; label.textContent = 'Ajouter une photo (facultatif)'; upload.classList.remove('has-file'); return; }
+        label.textContent = 'Photo : ' + file.files[0].name; upload.classList.add('has-file');
+      } else { label.textContent = 'Ajouter une photo (facultatif)'; upload.classList.remove('has-file'); }
+    });
+
+    var msg = document.getElementById('formMsg');
+    var sent = document.getElementById('sent');
+    var btn = form.querySelector('button[type="submit"]');
+
+    var setError = function (name, on) {
+      var f = form.querySelector('[data-field="' + name + '"]');
+      if (f) f.classList.toggle('has-error', on);
+    };
+    var validate = function () {
+      var ok = true, first = null;
+      var nom = form.nom.value.trim(), tel = form.telephone.value.replace(/[\s.\-()]/g, '');
+      var bad = function (n, cond) { setError(n, cond); if (cond) { ok = false; if (!first) first = form[n]; } };
+      bad('nom', nom.length < 2);
+      bad('telephone', !/^(\+33|0033|0)[1-9]\d{8}$/.test(tel));
+      bad('message', form.message.value.trim().length < 5);
+      bad('consentement', !form.consentement.checked);
+      if (first) first.focus();
+      return ok;
+    };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.classList.remove('is-visible');
+      if (!validate()) return;
+      btn.disabled = true; btn.querySelector('span').textContent = 'Envoi en cours…';
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (res) {
+          if (res && res.ok) {
+            form.hidden = true; sent.classList.add('is-visible');
+            sent.setAttribute('tabindex', '-1'); sent.focus();
+          } else {
+            throw new Error(res && res.error ? res.error : 'Erreur');
+          }
+        })
+        .catch(function (err) {
+          msg.innerHTML = (err && err.message && err.message !== 'Erreur' ? err.message + '<br>' : 'L’envoi n’a pas fonctionné. ') +
+            'Le plus simple : appelez Olivier au <a href="tel:+33623476708">06&nbsp;23&nbsp;47&nbsp;67&nbsp;08</a>.';
+          msg.classList.add('is-visible');
+        })
+        .then(function () { btn.disabled = false; btn.querySelector('span').textContent = 'Envoyer ma demande'; });
+    });
+    ['nom', 'telephone', 'message', 'consentement'].forEach(function (n) {
+      form[n].addEventListener('input', function () { setError(n, false); });
+      form[n].addEventListener('change', function () { setError(n, false); });
+    });
+    if (/[?&]envoye=1/.test(location.search)) { form.hidden = true; sent.classList.add('is-visible'); }
+  }
+})();

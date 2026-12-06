@@ -1,0 +1,63 @@
+# Olivier le plombier — site web
+
+Site vitrine d'Olivier le plombier (Marseille), accessible par QR code.
+Conçu et développé par Cété Studio. Hébergé chez OVH, domaine **www.olivierleplombier.fr**.
+
+## Contenu du dépôt
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Page d'accueil : loader, logo animé, contact, prestations, tarifs, formulaire, FAQ |
+| `mentions-legales.html`, `confidentialite.html`, `404.html` | Pages légales et page d'erreur |
+| `send.php` | Traitement du formulaire : e-mail HTML + texte, photo en pièce jointe (via `mail()` d'OVH) |
+| `assets/js/config.js` | **Verrou du site** (voir plus bas) |
+| `assets/js/logo.js` | Logo animé validé (généré par `_src/build_logo.py`, ne pas éditer à la main) |
+| `assets/js/main.js` | Loader, menu burger, formulaire |
+| `assets/css/style.css` | Styles (mobile d'abord, desktop à partir de 1024 px) |
+| `assets/fonts/` | Police Geist, hébergée sur le site (licence OFL) |
+| `olivier-le-plombier.vcf` | Fiche contact du bouton « Enregistrer dans mes contacts » |
+| `.htaccess`, `.ovhconfig`, `robots.txt` | Configuration du serveur OVH |
+| `_src/` | Scripts de génération (non servis par le site) |
+
+## Verrou « cadeau » (avant l'ouverture)
+
+Tant que `LOCKED: true` dans `assets/js/config.js`, seul le loader rouge s'affiche.
+**Pour entrer : rester appuyé 6 secondes sur le logo** (la barre se remplit). Le déverrouillage
+dure le temps de l'onglet. Au clavier : maintenir Espace ou Entrée sur le logo.
+
+> Ce verrou est visuel : le contenu reste dans le code source de la page. Il suffit pour garder
+> la surprise, pas pour protéger des données confidentielles.
+
+## Le jour de l'ouverture
+
+1. `assets/js/config.js` : passer `LOCKED` à `false`.
+2. `_src/build_pages.py` : supprimer la ligne `<meta name="robots" content="noindex, nofollow">`, puis relancer `python3 _src/build_pages.py`.
+3. `.htaccess` : supprimer la ligne `Header set X-Robots-Tag "noindex, nofollow"`.
+4. `robots.txt` : remplacer par
+   ```
+   User-agent: *
+   Allow: /
+   ```
+5. `send.php` : remplacer `MAIL_TO` par `olivierleplombier.contact@gmail.com`.
+6. Compléter les mentions encore entre crochets (assurance décennale, médiateur, moyens de paiement) dans `_src/build_pages.py`, puis régénérer les pages.
+7. Pousser sur `main` : OVH redéploie automatiquement.
+
+## Modifier les textes
+
+Les pages HTML sont générées à partir de `_src/build_pages.py` (header, menu, loader et footer
+communs). Modifier les textes dans ce fichier, puis :
+
+```bash
+python3 _src/build_pages.py
+```
+
+## Déploiement
+
+Branche `main` → déploiement Git de l'hébergement OVH (dossier racine du multisite
+www.olivierleplombier.fr). Les e-mails partent de `no-reply@olivierleplombier.fr`.
+
+## Tester en local
+
+```bash
+php -S 127.0.0.1:8080
+```
