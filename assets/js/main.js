@@ -11,14 +11,14 @@
   /* ---------- Logo animé en haut de page ---------- */
   if (window.OLPLogo) Array.prototype.forEach.call(document.querySelectorAll('.hero__logo'), function (el) { OLPLogo.mount(el); });
 
-  /* ---------- Loader ---------- */
+  /* ---------- Loader et page leurre « domaine réservé » ---------- */
   var loader = document.getElementById('loader');
   var loaderHost = document.getElementById('loaderLogo');
+  var parking = document.getElementById('parking');
   var loaderAnim = null;
 
   function closeLoader() {
     if (!loader) return;
-    d.classList.remove('is-locked');
     loader.classList.add('is-done');
     loader.setAttribute('aria-hidden', 'true');
     setTimeout(function () {
@@ -28,41 +28,47 @@
       d.classList.add('no-loader');
     }, 650);
   }
+  function playLoader() {
+    if (!loader) return;
+    loader.hidden = false;
+    if (loaderHost && window.OLPLogo && !loaderAnim) loaderAnim = OLPLogo.mount(loaderHost, { manual: true });
+    if (loaderAnim) loaderAnim.play();
+    store.set('olp-seen', '1');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { loader.classList.add('is-loading'); }); });
+    setTimeout(closeLoader, 1900);
+  }
 
-  if (loader && !d.classList.contains('no-loader')) {
-    if (loaderHost && window.OLPLogo) { loaderAnim = OLPLogo.mount(loaderHost, { manual: true }); loaderAnim.play(); }
-
-    if (d.classList.contains('is-locked')) {
-      /* Verrou : appui long de 6 s sur le logo du loader */
-      var timer = 0;
-      var start = function (e) {
-        if (e && e.type === 'keydown') { if (e.repeat || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); }
-        clearTimeout(timer);
-        loader.classList.add('is-holding');
-        timer = setTimeout(function () {
-          store.set('olp-unlocked', '1'); store.set('olp-seen', '1');
-          if (navigator.vibrate) navigator.vibrate(40);
-          loaderHost.removeAttribute('tabindex');
-          closeLoader();
-        }, OLP.HOLD_MS);
-      };
-      var stop = function () { clearTimeout(timer); loader.classList.remove('is-holding'); };
-      loaderHost.setAttribute('tabindex', '0');
-      loaderHost.addEventListener('pointerdown', function (e) { if (loaderHost.setPointerCapture) try { loaderHost.setPointerCapture(e.pointerId); } catch (x) {} start(e); });
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { loaderHost.addEventListener(ev, stop); });
-      loaderHost.addEventListener('keydown', start);
-      loaderHost.addEventListener('keyup', stop);
-      loaderHost.addEventListener('blur', stop);
-      loaderHost.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      loaderHost.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    } else {
-      /* Site ouvert : le loader se joue une fois par visite */
-      store.set('olp-seen', '1');
-      requestAnimationFrame(function () { loader.classList.add('is-loading'); });
-      setTimeout(closeLoader, 1900);
-    }
-  } else if (loader) {
-    loader.hidden = true;
+  if (d.classList.contains('is-locked') && parking) {
+    /* Verrou cadeau : appui long (6 s) sur l'icône de la page leurre */
+    var trigger = document.getElementById('parkingIcon'), timer = 0;
+    var start = function (e) {
+      if (e && e.type === 'keydown') { if (e.repeat || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); }
+      clearTimeout(timer);
+      parking.classList.add('is-holding');
+      timer = setTimeout(function () {
+        store.set('olp-unlocked', '1');
+        if (navigator.vibrate) navigator.vibrate(40);
+        // Le site et le loader rouge apparaissent, la page leurre s'efface
+        d.classList.remove('is-locked'); d.classList.add('show-loader');
+        playLoader();
+        parking.classList.add('is-gone');
+        setTimeout(function () { parking.hidden = true; }, 450);
+        if (d.getAttribute('data-real-title')) document.title = d.getAttribute('data-real-title');
+        Array.prototype.forEach.call(document.querySelectorAll('link[data-real-href]'), function (l) { l.href = l.getAttribute('data-real-href'); });
+      }, OLP.HOLD_MS);
+    };
+    var stop = function () { clearTimeout(timer); parking.classList.remove('is-holding'); };
+    trigger.setAttribute('tabindex', '0');
+    trigger.addEventListener('pointerdown', function (e) { if (trigger.setPointerCapture) try { trigger.setPointerCapture(e.pointerId); } catch (x) {} start(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { trigger.addEventListener(ev, stop); });
+    trigger.addEventListener('keydown', start);
+    trigger.addEventListener('keyup', stop);
+    trigger.addEventListener('blur', stop);
+    trigger.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  } else {
+    if (parking) parking.hidden = true;
+    if (loader && d.classList.contains('show-loader')) playLoader();
+    else if (loader) loader.hidden = true;
   }
 
   /* ---------- Menu burger ---------- */

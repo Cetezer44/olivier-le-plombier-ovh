@@ -1,10 +1,10 @@
 /* ============================================================
    CONFIGURATION DU SITE — Olivier le plombier
    ------------------------------------------------------------
-   LOCKED: true  → site verrouillé : seul le loader s'affiche.
-                   Pour entrer : rester appuyé 6 secondes sur le logo.
+   LOCKED: true  → site verrouillé : une page neutre « domaine réservé » s'affiche.
+                   Pour entrer : rester appuyé 6 secondes sur l'icône globe.
    LOCKED: false → site public : le loader se joue une fois par visite.
-   ⚠️ Le jour de l'ouverture : passer LOCKED à false, retirer la balise
+   ⚠️ Le jour de l'ouverture : passer LOCKED à false, PRIVE à False dans _src/build_pages.py, retirer la balise
    <meta name="robots" content="noindex"> des pages et vider robots.txt.
    ============================================================ */
 window.OLP = { LOCKED: true, HOLD_MS: 6000 };

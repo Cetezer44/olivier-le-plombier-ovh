@@ -10,6 +10,11 @@ TEL, TEL_H = '+33623476708', '06 23 47 67 08'
 MAIL = 'olivierleplombier.contact@gmail.com'
 SITE = 'https://www.olivierleplombier.fr'
 
+# PRIVE = True : en-têtes neutres (titre, favicon, aperçus de lien) + page leurre « domaine réservé ».
+# Le jour de l'ouverture : passer à False, relancer ce script (et LOCKED: false dans assets/js/config.js).
+PRIVE = True
+NEUTRAL_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/%3E%3C/svg%3E"
+
 def ic(d, cls=''):
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 I = {
@@ -43,15 +48,21 @@ TARIFS = [
 ]
 
 def head(title, desc, page, canonical, extra=''):
-    return f'''<!DOCTYPE html>
-<html lang="fr" data-page="{page}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content="{desc}">
-<!-- Site en préparation : à retirer le jour de l'ouverture -->
+    if PRIVE:
+        meta = f'''<title>olivierleplombier.fr</title>
+<meta name="description" content="Ce nom de domaine a été réservé.">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f5f7">
+<meta property="og:title" content="olivierleplombier.fr">
+<meta property="og:description" content="Ce nom de domaine a été réservé.">
+<link rel="icon" href="{NEUTRAL_ICON}" data-real-href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{NEUTRAL_ICON}">
+'''
+        extra = ''
+        real = f' data-real-title="{title}"'
+    else:
+        meta = f'''<title>{title}</title>
+<meta name="description" content="{desc}">
 <link rel="canonical" href="{SITE}{canonical}">
 <meta name="theme-color" content="#F04047">
 <meta property="og:type" content="website">
@@ -64,11 +75,32 @@ def head(title, desc, page, canonical, extra=''):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+'''
+        real = ''
+    return f'''<!DOCTYPE html>
+<html lang="fr" data-page="{page}"{real}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{meta}<link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/config.js"></script>
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra}</head>
 <body>
+''' + (PARKING if PRIVE else '')
+
+PARKING = '''<div class="parking" id="parking">
+  <div class="parking__card">
+    <div class="parking__icon" id="parkingIcon" role="img" aria-label="Nom de domaine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      <svg class="parking__ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/></svg>
+    </div>
+    <p class="parking__domain">olivierleplombier.fr</p>
+    <h1>Ce nom de domaine a été réservé</h1>
+    <p class="parking__text">Le site associé est en cours de préparation.<br>Revenez bientôt&nbsp;!</p>
+  </div>
+  <p class="parking__foot">olivierleplombier.fr · 2026</p>
+</div>
 '''
 
 LOADER = f'''<div class="loader" id="loader" role="dialog" aria-label="Olivier le plombier">

@@ -21,9 +21,12 @@ Conçu et développé par Cété Studio. Hébergé chez OVH, domaine **www.olivi
 
 ## Verrou « cadeau » (avant l'ouverture)
 
-Tant que `LOCKED: true` dans `assets/js/config.js`, seul le loader rouge s'affiche.
-**Pour entrer : rester appuyé 6 secondes sur le logo** (la barre se remplit). Le déverrouillage
-dure le temps de l'onglet. Au clavier : maintenir Espace ou Entrée sur le logo.
+Tant que `LOCKED: true` (`assets/js/config.js`) et `PRIVE = True` (`_src/build_pages.py`), le site
+affiche une page neutre, hors charte, « Ce nom de domaine a été réservé » : titre d'onglet, favicon
+et aperçus de lien ne révèlent rien.
+**Pour entrer : rester appuyé 6 secondes sur l'icône globe** (un fin cercle se remplit). Le loader
+rouge se joue puis le site apparaît. Le déverrouillage dure le temps de l'onglet. Au clavier :
+maintenir Espace ou Entrée sur l'icône.
 
 > Ce verrou est visuel : le contenu reste dans le code source de la page. Il suffit pour garder
 > la surprise, pas pour protéger des données confidentielles.
@@ -31,7 +34,7 @@ dure le temps de l'onglet. Au clavier : maintenir Espace ou Entrée sur le logo.
 ## Le jour de l'ouverture
 
 1. `assets/js/config.js` : passer `LOCKED` à `false`.
-2. `_src/build_pages.py` : supprimer la ligne `<meta name="robots" content="noindex, nofollow">`, puis relancer `python3 _src/build_pages.py`.
+2. `_src/build_pages.py` : passer `PRIVE` à `False`, supprimer la ligne `<meta name="robots" content="noindex, nofollow">`, puis relancer `python3 _src/build_pages.py`.
 3. `.htaccess` : supprimer la ligne `Header set X-Robots-Tag "noindex, nofollow"`.
 4. `robots.txt` : remplacer par
    ```
