@@ -364,7 +364,7 @@ html.is-locked .parking{position:fixed;inset:0;z-index:110;display:flex;flex-dir
 .noel__logo img{width:100%;height:auto;display:block}
 .noel__title{font-size:45px;line-height:1.15;letter-spacing:-.04em;font-weight:700}
 .noel__title strong{display:block;font-weight:700}
-.noel__title span{display:block;font-size:25px;font-weight:300;letter-spacing:-.03em;margin-top:4px}
+.noel__title span{display:block;font-size:25px;font-weight:300;letter-spacing:-.03em;margin-top:4px;text-wrap:balance}
 .noel__sign{position:absolute;left:0;right:0;bottom:80px;font-size:20px;font-weight:400;letter-spacing:-.04em;z-index:1;animation:noelIn 1s var(--ease) .6s both;transition:opacity .5s}
 .noel.is-fading .noel__sign{opacity:0}
 @media (min-width:1024px){.noel__logo{width:321px}.noel__title{font-size:56px}.noel__title span{font-size:31px}.noel__sign{bottom:54px}}

@@ -97,7 +97,7 @@ def head(title, desc, page, canonical, extra=''):
 NOEL = f'''<div class="noel" id="noel" role="dialog" aria-label="Joyeux Noël" hidden>
   <div class="noel__snow" aria-hidden="true"></div>
   <img class="noel__logo" src="{V('/assets/img/logo-noel.webp')}" alt="Olivier sur son triporteur, coiffé d’un bonnet de Noël" width="782" height="800">
-  <p class="noel__title"><strong>Joyeux Noël</strong><span>beau Plombier</span></p>
+  <p class="noel__title"><strong>Joyeux Noël</strong><span>mon plombier Marseillais préféré.</span></p>
   <p class="noel__sign">Charles</p>
 </div>
 '''

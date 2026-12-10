@@ -64,7 +64,7 @@
     setTimeout(flyToHero, 2200 + (extra || 0));
   }
 
-  /* Écran « Joyeux Noël mon beau Plombier » → fond beige → loader → site */
+  /* Écran « Joyeux Noël mon plombier Marseillais préféré. » → fond beige → loader → site */
   function playNoel() {
     var noel = document.getElementById('noel');
     if (!noel) { d.classList.add('show-loader'); playLoader(); return; }
