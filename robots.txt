@@ -1,3 +1,2 @@
-# Site en préparation : remplacer par « Allow: / » + Sitemap le jour de l'ouverture
 User-agent: *
-Disallow: /
+Allow: /

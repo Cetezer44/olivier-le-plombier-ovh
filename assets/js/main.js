@@ -89,6 +89,7 @@
       setTimeout(function () {
         noel.hidden = true;
         d.classList.remove('is-noel');
+        d.classList.remove('show-noel');
         document.removeEventListener('touchmove', block);
         document.removeEventListener('wheel', block);
       }, 950);
@@ -129,7 +130,10 @@
     if (d.getAttribute('data-real-title')) document.title = d.getAttribute('data-real-title');
     Array.prototype.forEach.call(document.querySelectorAll('link[data-real-href]'), function (l) { l.href = l.getAttribute('data-real-href'); });
     if (parking) parking.hidden = true;
-    if (loader && d.classList.contains('show-loader')) playLoader();
+    /* Site ouvert : l'écran de Noël accueille la première visite, puis le loader */
+    if (d.classList.contains('show-noel') && document.getElementById('noel')) playNoel();
+    else if (d.classList.contains('show-noel')) { d.classList.remove('show-noel'); d.classList.add('no-loader'); if (loader) loader.hidden = true; }
+    else if (loader && d.classList.contains('show-loader')) playLoader();
     else if (loader) loader.hidden = true;
   }
 

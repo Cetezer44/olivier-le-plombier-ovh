@@ -33,6 +33,11 @@ maintenir Espace ou Entrée sur l'icône.
 
 ## Le jour de l'ouverture
 
+> Branche `ouverture` : les étapes 1 à 4 sont faites (page leurre retirée, moteurs de recherche autorisés).
+> L'écran « Joyeux Noël » est conservé : il s'affiche à la première visite, une fois par onglet, puis le loader se joue
+> (`NOEL: true` dans `assets/js/config.js` et `ECRAN_NOEL = True` dans `_src/build_pages.py` ; passer les deux à faux pour le retirer).
+> Reste l'étape 5 (destinataire du formulaire).
+
 1. `assets/js/config.js` : passer `LOCKED` à `false`.
 2. `_src/build_pages.py` : passer `PRIVE` à `False`, supprimer la ligne `<meta name="robots" content="noindex, nofollow">`, puis relancer `python3 _src/build_pages.py`.
 3. `.htaccess` : supprimer la ligne `Header set X-Robots-Tag "noindex, nofollow"`.

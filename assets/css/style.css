@@ -389,3 +389,7 @@ html.is-noel,html.is-noel body{overflow:hidden!important;overscroll-behavior:non
 .faq summary:focus{outline:none}
 .faq summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:8px}
 .faq details[open]>summary~p{will-change:height,opacity}
+/* Site ouvert : écran de Noël affiché dès la première visite, sans laisser voir la page dessous */
+html.show-noel .noel[hidden]{display:flex}
+html.show-noel body{overflow:hidden}
+html.show-noel:not(.show-loader) .loader{display:none}
