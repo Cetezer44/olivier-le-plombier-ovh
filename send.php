@@ -3,9 +3,11 @@
  * Formulaire « Demander un devis ou un rappel » — Olivier le plombier
  * Envoie la demande par e-mail (HTML + texte brut, photo en pièce jointe) via mail() d'OVH.
  *
- * Destinataire : l'adresse de contact d'Olivier (MAIL_TO ci-dessous).
+ * Destinataire : l'adresse réglée dans /admin (« Adresse de réception des demandes »), à défaut MAIL_TO.
  */
 declare(strict_types=1);
+
+require __DIR__ . '/_app/lib.php';
 
 const MAIL_TO     = 'olivierleplombier.contact@gmail.com';
 const MAIL_FROM   = 'no-reply@olivierleplombier.fr';   // adresse du domaine : indispensable pour la délivrabilité
@@ -207,9 +209,11 @@ if ($photo) {
 }
 $body .= '--' . $mixed . '--';
 
-$ok = @mail(MAIL_TO, encHeader($subject), $body, $headers, '-f' . MAIL_FROM);
+$to = (string)(olp_content()['devis']['destinataire'] ?? '');
+if (!filter_var($to, FILTER_VALIDATE_EMAIL)) $to = MAIL_TO;
+$ok = @mail($to, encHeader($subject), $body, $headers, '-f' . MAIL_FROM);
 if (!$ok) {
-    error_log('[olp] échec mail() pour ' . MAIL_TO);
+    error_log('[olp] échec mail() pour ' . $to);
     respond(false, 'L’envoi n’a pas fonctionné.', 500);
 }
 respond(true);

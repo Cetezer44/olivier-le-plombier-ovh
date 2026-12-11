@@ -45,6 +45,6 @@ jobs:
             open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" sftp://$SFTP_HOST;
             mirror --reverse --delete --verbose --parallel=4 \
               --exclude-glob .git/ --exclude-glob .github/ --exclude-glob _src/ \
-              --exclude-glob .gitignore --exclude-glob README.md \
+              --exclude-glob .gitignore --exclude-glob README.md --exclude-glob _data/ \
               ./ $REMOTE_DIR/
           "

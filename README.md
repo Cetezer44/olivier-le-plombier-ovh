@@ -7,15 +7,15 @@ Conçu et développé par Cété Studio. Hébergé chez OVH, domaine **www.olivi
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Page d'accueil : loader, logo animé, contact, prestations, tarifs, formulaire, FAQ |
-| `mentions-legales.html`, `confidentialite.html`, `404.html` | Pages légales et page d'erreur |
+| `index.php`, `page.php`, `404.php` | Pages du site, rendues par PHP à partir des gabarits et du contenu (voir plus bas) |
+| `login/`, `admin/`, `_app/` | Espace admin du client (voir plus bas) |
 | `send.php` | Traitement du formulaire : e-mail HTML + texte, photo en pièce jointe (via `mail()` d'OVH) |
 | `assets/js/config.js` | **Verrou du site** (voir plus bas) |
 | `assets/js/logo.js` | Logo animé validé (généré par `_src/build_logo.py`, ne pas éditer à la main) |
 | `assets/js/main.js` | Loader, menu burger, formulaire |
 | `assets/css/style.css` | Styles (mobile d'abord, desktop à partir de 1024 px) |
 | `assets/fonts/` | Police Geist, hébergée sur le site (licence OFL) |
-| `olivier-le-plombier.vcf` | Fiche contact du bouton « Enregistrer dans mes contacts » |
+| `vcf.php` | Fiche contact du bouton « Enregistrer dans mes contacts », à jour avec les coordonnées |
 | `.htaccess`, `.ovhconfig`, `robots.txt` | Configuration du serveur OVH |
 | `_src/` | Scripts de génération (non servis par le site) |
 
@@ -48,14 +48,47 @@ maintenir Espace ou Entrée sur l'icône.
 6. Compléter les mentions encore entre crochets (assurance décennale, médiateur, moyens de paiement) dans `_src/build_pages.py`, puis régénérer les pages.
 7. Pousser sur `main` : OVH redéploie automatiquement.
 
-## Modifier les textes
+## Espace admin : `/login` et `/admin`
 
-Les pages HTML sont générées à partir de `_src/build_pages.py` (header, menu, loader et footer
-communs). Modifier les textes dans ce fichier, puis :
+Le client modifie lui-même le contenu du site dans **/admin** (coordonnées, horaires, accueil, prestations,
+tarifs, formulaire de devis, FAQ, titre et description Google, mentions légales). L'enregistrement met le site
+à jour tout de suite ; les 30 versions précédentes restent restaurables (rubrique « Historique »).
 
-```bash
-python3 _src/build_pages.py
-```
+**Comptes** : listés dans `_app/accounts.php` (identifiant, prénom, adresse e-mail), sans mot de passe.
+Chacun choisit le sien : sur **/login**, « Première connexion ou mot de passe oublié » envoie à l'adresse du
+compte un lien valable 1 heure, à usage unique.
+
+**Sécurité**
+- Mots de passe hachés (Argon2id, à défaut bcrypt), 12 caractères minimum. Seule l'empreinte des liens est stockée.
+- Session : cookie `__Host-`, `Secure`, `HttpOnly`, `SameSite=Lax` ; fermeture après 1 h sans activité, 12 h au plus ;
+  changer de mot de passe déconnecte les autres appareils.
+- Jeton anti-CSRF sur tous les formulaires ; tentatives limitées (5 échecs par compte et par IP → 15 min d'attente,
+  20 par IP, 30 par heure et par compte ; 3 liens par heure et par compte).
+- Tout texte saisi est validé côté serveur et échappé à l'affichage : aucun HTML saisi n'est interprété.
+- Pages privées : `Content-Security-Policy` stricte, jamais en cache, jamais indexées (`robots.txt` + en-tête).
+- Journal des connexions et des enregistrements : `journal.log` dans le dossier de données.
+
+**Données** (contenu, comptes, historique, journal) : fichiers JSON dans `olp-data/`, à côté du dossier `www/`
+de l'hébergement, donc hors du web et hors du déploiement. Si ce dossier n'est pas accessible en écriture, repli
+sur `www/_data/` (interdit par `.htaccess`, exclu du déploiement). Rien de tout cela n'est dans le dépôt.
+
+## Comment les pages sont produites
+
+| Fichier | Rôle |
+|---|---|
+| `_src/build_pages.py` | Structure des pages → gabarits `_app/tpl/*.html` et `_app/icons.json` |
+| `_app/content.default.json` | Contenu par défaut (utilisé tant que rien n'a été enregistré dans /admin) |
+| `_app/lib.php` | Stockage, validation du contenu, historique |
+| `_app/render.php` | Rendu des pages : gabarit + contenu |
+| `_app/auth.php`, `_app/view.php` | Connexion, sessions, formulaires des pages privées |
+| `index.php`, `page.php`, `404.php`, `vcf.php` | Accueil, pages légales, erreur 404, fiche contact |
+| `login/index.php`, `admin/index.php` | Connexion et espace admin |
+
+Les adresses publiques ne changent pas (`/`, `/mentions-legales.html`, `/confidentialite.html`,
+`/olivier-le-plombier.vcf`) : `.htaccess` les dirige vers PHP.
+
+- Changer un **texte** : dans /admin (ou `_app/content.default.json` pour la valeur par défaut).
+- Changer la **structure** d'une page : `_src/build_pages.py`, puis `python3 _src/build_pages.py`.
 
 ## Déploiement
 

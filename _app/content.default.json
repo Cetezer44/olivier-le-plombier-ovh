@@ -1,0 +1,76 @@
+{
+  "contact": {
+    "telephone": "06 23 47 67 08",
+    "email": "olivierleplombier.contact@gmail.com",
+    "zone": "Marseille centre",
+    "jours": ["lun", "mar", "mer", "jeu", "ven", "sam"],
+    "ouverture": "08:00",
+    "fermeture": "19:00",
+    "urgence": "Appelez directement : c’est le plus rapide."
+  },
+  "accueil": {
+    "surtitre": "Dépannage · Robinetterie · Rénovation",
+    "titre": "Une fuite, une panne, un projet plomberie sur Marseille ? Olivier arrive.",
+    "texte": "Plombier à Marseille centre : dépannage, recherche de fuite, robinetterie, chauffe-eau et rénovation."
+  },
+  "prestations": {
+    "titre": "Ce que fait Olivier",
+    "liste": [
+      {"icone": "drop", "texte": "Dépannage général & recherche de fuite"},
+      {"icone": "flame", "texte": "Remplacement de robinetterie & chauffe-eau"},
+      {"icone": "home", "texte": "Rénovations & raccordements"}
+    ]
+  },
+  "tarifs": {
+    "note": "Prix indicatifs TTC, main-d’œuvre. Le prix exact est annoncé avant toute intervention.",
+    "pastille": "Devis gratuit pour les travaux · Fournitures en sus",
+    "groupes": [
+      {"titre": "Dépannage", "lignes": [
+        {"nom": "Déplacement + diagnostic", "prix": "49 €"},
+        {"nom": "Recherche de fuite", "prix": "dès 120 €"},
+        {"nom": "Débouchage", "prix": "dès 90 €"}]},
+      {"titre": "Robinetterie & chauffe-eau", "lignes": [
+        {"nom": "Robinet / mitigeur", "prix": "dès 80 €"},
+        {"nom": "Mécanisme de chasse", "prix": "dès 70 €"},
+        {"nom": "Chauffe-eau (pose)", "prix": "dès 350 €"}]},
+      {"titre": "Rénovations & raccordements", "lignes": [
+        {"nom": "Raccord. lave-linge", "prix": "dès 60 €"},
+        {"nom": "Salle de bain, cuisine", "prix": "sur devis"}]}
+    ]
+  },
+  "devis": {
+    "titre": "Demander un devis ou un rappel",
+    "texte": "Décrivez votre besoin, Olivier vous rappelle rapidement.",
+    "destinataire": "olivierleplombier.contact@gmail.com"
+  },
+  "faq": {
+    "texte": "Une autre question ? Le plus simple reste d’appeler Olivier.",
+    "questions": [
+      {"q": "Intervenez-vous en urgence ?", "r": "Oui, pour les fuites et dégâts des eaux, Olivier fait son possible pour passer dans la journée. Appelez plutôt qu’écrire : c’est le plus rapide."},
+      {"q": "Dans quel secteur intervenez-vous ?", "r": "Marseille centre et alentours proches. Vous êtes un peu plus loin ? Appelez, on trouve souvent une solution."},
+      {"q": "Le devis est-il gratuit ?", "r": "Oui pour les travaux de rénovation et de raccordement. Pour un dépannage, le prix est annoncé avant toute intervention."},
+      {"q": "Comment se passe le paiement ?", "r": "À la fin de l’intervention, par virement ou espèces. Une facture vous est remise systématiquement."},
+      {"q": "Dois-je acheter le matériel ?", "r": "Non, Olivier peut fournir robinetterie et pièces. Si vous avez déjà votre matériel, il le pose sans problème."}
+    ]
+  },
+  "seo": {
+    "titre": "Olivier le plombier — Plombier à Marseille, dépannage et rénovation",
+    "description": "Olivier, plombier à Marseille centre : dépannage, recherche de fuite, robinetterie, chauffe-eau et rénovation. Appelez le 06 23 47 67 08."
+  },
+  "societe": {
+    "raison_sociale": "Olivier le Plombier SARL",
+    "forme": "SARL à associé unique au capital de 1 000 €",
+    "adresse": "6 rue Balthazar Dieudé",
+    "code_postal": "13006",
+    "ville": "Marseille",
+    "rcs": "RCS Marseille 999 274 970",
+    "siret": "999 274 970 00014",
+    "naf": "4322A — Travaux d’installation d’eau et de gaz",
+    "tva": "FR55999274970",
+    "gerant": "Olivier Vlacich",
+    "assureur": "",
+    "assurance_contrat": "",
+    "assurance_zone": "",
+    "mediateur": ""
+  }
+}

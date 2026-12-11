@@ -1,7 +1,7 @@
 # Olivier le plombier — configuration Apache (hébergement mutualisé OVH)
 Options -Indexes
-DirectoryIndex index.html
-ErrorDocument 404 /404.html
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
 
 RewriteEngine On
 # HTTPS obligatoire
@@ -12,17 +12,17 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^olivierleplombier\.fr$ [NC]
 RewriteRule ^ https://www.olivierleplombier.fr%{REQUEST_URI} [L,R=301]
 
-# Fichiers internes au dépôt : jamais servis
-RewriteRule ^(_src|\.git)(/|$) - [F,L]
+# Fichiers internes (code PHP inclus, données, sources) : jamais servis
+RewriteRule ^(_src|_app|_data|\.git)(/|$) - [F,L]
+
+# Pages rendues par PHP à partir du contenu modifiable dans /admin (adresses inchangées)
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^(mentions-legales|confidentialite)\.html$ page.php?p=$1 [L]
+RewriteRule ^404\.html$ 404.php [L]
+RewriteRule ^olivier-le-plombier\.vcf$ vcf.php [L]
 <FilesMatch "^(README\.md|\.gitignore|\.ovhconfig)$">
   Require all denied
 </FilesMatch>
-
-# Fiche contact : téléchargement
-<Files "olivier-le-plombier.vcf">
-  ForceType text/vcard
-  Header set Content-Disposition "attachment; filename=olivier-le-plombier.vcf"
-</Files>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

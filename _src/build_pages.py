@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Génère les pages HTML du site à partir de gabarits communs (header, menu, loader, footer).
+"""Génère les gabarits des pages (header, menu, loader, footer communs) dans _app/tpl/.
 Usage : python3 _src/build_pages.py   (depuis la racine du dépôt)
-Modifier les textes ici, puis relancer le script : index.html, mentions-legales.html,
-confidentialite.html et 404.html sont réécrits."""
+
+Les pages sont rendues à chaque visite par PHP (_app/render.php) : les jetons {{nom}} sont remplacés
+par le contenu que le client modifie dans /admin (valeurs par défaut : _app/content.default.json),
+les jetons {{{nom}}} par des blocs HTML construits par PHP (tarifs, FAQ, mentions…).
+Ce script ne contient donc plus de textes modifiables : seulement la structure des pages."""
 import json, os, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,8 +13,9 @@ def V(path):
     """Ajoute ?v=<empreinte> pour forcer le navigateur à recharger un fichier modifié."""
     with open(os.path.join(ROOT, path.lstrip('/')), 'rb') as f:
         return path + '?v=' + hashlib.md5(f.read()).hexdigest()[:8]
-TEL, TEL_H = '+33623476708', '06 23 47 67 08'
-MAIL = 'olivierleplombier.contact@gmail.com'
+TEL, TEL_H = '{{tel}}', '{{tel_h}}'
+MAIL = '{{mail}}'
+HORAIRES, ZONE = '{{horaires}}', '{{zone}}'
 SITE = 'https://www.olivierleplombier.fr'
 
 # PRIVE = True : en-têtes neutres (titre, favicon, aperçus de lien) + page leurre « domaine réservé ».
@@ -41,19 +45,6 @@ I = {
  'userplus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
 }
 def icon(k, cls=''): return ic(I[k], cls)
-
-FAQ = [
- ('Intervenez-vous en urgence ?', 'Oui, pour les fuites et dégâts des eaux, Olivier fait son possible pour passer dans la journée. Appelez plutôt qu’écrire : c’est le plus rapide.'),
- ('Dans quel secteur intervenez-vous ?', 'Marseille centre et alentours proches. Vous êtes un peu plus loin ? Appelez, on trouve souvent une solution.'),
- ('Le devis est-il gratuit ?', 'Oui pour les travaux de rénovation et de raccordement. Pour un dépannage, le prix est annoncé avant toute intervention.'),
- ('Comment se passe le paiement ?', 'À la fin de l’intervention, par virement ou espèces. Une facture vous est remise systématiquement.'),
- ('Dois-je acheter le matériel ?', 'Non, Olivier peut fournir robinetterie et pièces. Si vous avez déjà votre matériel, il le pose sans problème.'),
-]
-TARIFS = [
- ('Dépannage', [('Déplacement + diagnostic', '49 €'), ('Recherche de fuite', 'dès 120 €'), ('Débouchage', 'dès 90 €')]),
- ('Robinetterie & chauffe-eau', [('Robinet / mitigeur', 'dès 80 €'), ('Mécanisme de chasse', 'dès 70 €'), ('Chauffe-eau (pose)', 'dès 350 €')]),
- ('Rénovations & raccordements', [('Raccord. lave-linge', 'dès 60 €'), ('Salle de bain, cuisine', 'sur devis')]),
-]
 
 def head(title, desc, page, canonical, extra=''):
     if PRIVE:
@@ -166,13 +157,13 @@ FOOTER = f'''<footer class="footer">
     <div class="footer__contact">
       <a class="footer__num" href="tel:{TEL}">{TEL_H}</a>
       <a class="footer__mail" href="mailto:{MAIL}">{MAIL}</a>
-      <p class="desk" style="opacity:.8;font-size:15px">Marseille centre · Du lundi au samedi, 8 h à 19 h</p>
+      <p class="desk" style="opacity:.8;font-size:15px">{ZONE} · {HORAIRES}</p>
     </div>
     <nav class="footer__nav" aria-label="Pied de page"><a href="/#prestations">Prestations</a><a href="/#tarifs">Tarifs</a><a href="/#devis">Devis</a><a href="/#faq">FAQ</a></nav>
   </div>
   <hr class="footer__sep">
   <div class="footer__bottom">
-    <p class="footer__legal">Olivier le Plombier SARL · SIRET 999 274 970 00014</p>
+    <p class="footer__legal">{{{{raison_sociale}}}} · SIRET {{{{siret}}}}</p>
     <p class="footer__links"><a href="/mentions-legales.html">Mentions légales</a> · <a href="/confidentialite.html">Confidentialité</a></p>
   </div>
 </footer>
@@ -183,32 +174,16 @@ FOOTER = f'''<footer class="footer">
 </html>
 '''
 
-JSONLD = {
- "@context": "https://schema.org", "@type": "Plumber", "name": "Olivier le plombier",
- "legalName": "Olivier le Plombier SARL", "url": SITE + "/", "telephone": TEL, "email": MAIL,
- "image": SITE + "/assets/img/og-image.png", "logo": SITE + "/assets/img/logo-rouge.svg",
- "address": {"@type": "PostalAddress", "streetAddress": "6 rue Balthazar Dieudé", "postalCode": "13006", "addressLocality": "Marseille", "addressCountry": "FR"},
- "areaServed": {"@type": "City", "name": "Marseille"},
- "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "08:00", "closes": "19:00"}],
- "vatID": "FR55999274970", "founder": {"@type": "Person", "name": "Olivier Vlacich"},
- "knowsAbout": ["Dépannage de plomberie", "Recherche de fuite", "Robinetterie", "Chauffe-eau", "Rénovation de salle de bain"],
-}
-
 def index():
-    faq = '\n'.join(f'''      <details{' open' if i == 0 else ''}><summary>{q}<i>{icon('plus')}</i></summary><p>{a}</p></details>''' for i, (q, a) in enumerate(FAQ))
-    carte = '\n'.join('      <div><h3>' + cat + '</h3><dl>' + ''.join(f'<div class="line"><dt>{n}</dt><dd>{p}</dd></div>' for n, p in items) + '</dl></div>' for cat, items in TARIFS)
     chips = ''.join(f'<label class="chip"><input type="radio" name="besoin" value="{b}"{" checked" if i == 0 else ""}><span>{b}</span></label>' for i, b in enumerate(['Fuite', 'Débouchage', 'Robinetterie', 'Chauffe-eau', 'Rénovation', 'Autre']))
-    ld = '<script type="application/ld+json">' + json.dumps(JSONLD, ensure_ascii=False) + '</script>\n'
-    return head('Olivier le plombier — Plombier à Marseille, dépannage et rénovation',
-                'Olivier, plombier à Marseille centre : dépannage, recherche de fuite, robinetterie, chauffe-eau et rénovation. Appelez le 06 23 47 67 08.',
-                'home', '/', ld) + LOADER + header(True) + f'''<main id="main">
+    return head('{{meta_title}}', '{{meta_desc}}', 'home', '/', '{{{jsonld}}}') + LOADER + header(True) + f'''<main id="main">
   <div class="hero-wrap" id="contact">
     <div class="hero__logo logo-host desk" id="heroLogoDesk" aria-hidden="true"></div>
     <section class="hero" aria-labelledby="h1">
       <div class="hero__logo logo-host mob" id="heroLogo"></div>
-      <p class="kicker">Dépannage · Robinetterie · Rénovation</p>
-      <h1 id="h1">Une fuite, une panne, un projet plomberie sur Marseille&nbsp;? Olivier arrive.</h1>
-      <p class="hero__lead">Plombier à Marseille centre : dépannage, recherche de fuite, robinetterie, chauffe-eau et rénovation.</p>
+      <p class="kicker">{{{{accueil_surtitre}}}}</p>
+      <h1 id="h1">{{{{accueil_titre}}}}</h1>
+      <p class="hero__lead">{{{{accueil_texte}}}}</p>
     </section>
     <section class="contact" aria-label="Contact direct">
       <p class="contact__label">Contact direct</p>
@@ -229,17 +204,15 @@ def index():
 
   <section class="section duo" id="prestations" aria-labelledby="h-prest">
     <div>
-      <div class="section__head"><p class="kicker">Prestations</p><h2 id="h-prest">Ce que fait Olivier</h2></div>
+      <div class="section__head"><p class="kicker">Prestations</p><h2 id="h-prest">{{{{prestations_titre}}}}</h2></div>
       <ul class="services">
-        <li><span class="ico">{icon('drop')}</span>Dépannage général &amp; recherche de fuite</li>
-        <li><span class="ico">{icon('flame')}</span>Remplacement de robinetterie &amp; chauffe-eau</li>
-        <li><span class="ico">{icon('home')}</span>Rénovations &amp; raccordements</li>
+{{{{{{services}}}}}}
       </ul>
     </div>
     <div class="infos">
-      <div class="info">{icon('pin')}<div><strong>Zone d’intervention</strong><p>Marseille centre</p></div></div>
-      <div class="info">{icon('clock')}<div><strong>Horaires</strong><p>Du lundi au samedi, 8 h à 19 h</p></div></div>
-      <div class="info">{icon('alert')}<div><strong>Urgence <em style="font-weight:400">(fuite, dégât des eaux)</em></strong><p>Appelez directement : c’est le plus rapide.</p></div></div>
+      <div class="info">{icon('pin')}<div><strong>Zone d’intervention</strong><p>{ZONE}</p></div></div>
+      <div class="info">{icon('clock')}<div><strong>Horaires</strong><p>{HORAIRES}</p></div></div>
+      <div class="info">{icon('alert')}<div><strong>Urgence <em style="font-weight:400">(fuite, dégât des eaux)</em></strong><p>{{{{urgence_texte}}}}</p></div></div>
     </div>
   </section>
 
@@ -247,24 +220,24 @@ def index():
     <div class="tarifs__head">
       <p class="kicker">— La carte —</p>
       <h2 id="h-tarifs">Tarifs</h2>
-      <p class="tarifs__note">Prix indicatifs TTC, main-d’œuvre. Le prix exact est annoncé avant toute intervention.</p>
+      <p class="tarifs__note">{{{{tarifs_note}}}}</p>
     </div>
     <div class="carte">
-{carte}
+{{{{{{carte}}}}}}
     </div>
-    <p class="pill-note">Devis gratuit pour les travaux · Fournitures en sus</p>
+    <p class="pill-note">{{{{tarifs_pastille}}}}</p>
   </section>
 
   <section class="devis" id="devis" aria-labelledby="h-devis">
     <div class="devis__in">
       <div class="devis__intro">
         <p class="kicker">Formulaire</p>
-        <h2 id="h-devis">Demander un devis ou un rappel</h2>
-        <p>Décrivez votre besoin, Olivier vous rappelle rapidement.<span class="desk"> Pour une urgence, appelez directement.</span></p>
+        <h2 id="h-devis">{{{{devis_titre}}}}</h2>
+        <p>{{{{devis_texte}}}}<span class="desk"> Pour une urgence, appelez directement.</span></p>
         <div class="devis__recap">
           <a href="tel:{TEL}">{icon('phone')}{TEL_H}</a>
           <a href="mailto:{MAIL}">{icon('mail')}{MAIL}</a>
-          <span>{icon('clock')}Du lundi au samedi, 8 h à 19 h</span>
+          <span>{icon('clock')}{HORAIRES}</span>
         </div>
       </div>
       <div>
@@ -297,17 +270,16 @@ def index():
   <section class="section faq" id="faq" aria-labelledby="h-faq">
     <div class="section__head">
       <p class="kicker">FAQ</p><h2 id="h-faq">Questions fréquentes</h2>
-      <div class="faq__aside"><p>Une autre question&nbsp;? Le plus simple reste d’appeler Olivier.</p><a class="btn btn--red" href="tel:{TEL}">{icon('phone')}{TEL_H}</a></div>
+      <div class="faq__aside"><p>{{{{faq_texte}}}}</p><a class="btn btn--red" href="tel:{TEL}">{icon('phone')}{TEL_H}</a></div>
     </div>
     <div class="faq__list">
-{faq}
+{{{{{{faq}}}}}}
     </div>
   </section>
 </main>
 ''' + FOOTER
 
-def legal(page, file, kicker, title, intro, cards):
-    body = '\n'.join(f'    <section class="legal-card"><h2>{h}</h2>{"".join("<p>" + p + "</p>" for p in ps)}</section>' for h, ps in cards)
+def legal(page, file, kicker, title, intro):
     return head(f'{title} — Olivier le plombier', intro, page, '/' + file) + LOADER + header(False) + f'''<main id="main" class="legal">
   <div class="legal-top">
     <a class="back" href="/">← Retour à l’accueil</a>
@@ -316,30 +288,10 @@ def legal(page, file, kicker, title, intro, cards):
     <p>{intro}</p>
   </div>
   <div class="legal-body">
-{body}
+{{{{{{legal_body}}}}}}
   </div>
 </main>
 ''' + FOOTER
-
-ML = [
- ('Éditeur du site', ['Olivier le Plombier — SARL à associé unique au capital de 1 000 €', 'Siège social : 6 rue Balthazar Dieudé, 13006 Marseille', f'Téléphone : <a href="tel:{TEL}">{TEL_H}</a><br>E-mail : <a href="mailto:{MAIL}">{MAIL}</a>']),
- ('Immatriculation', ['RCS Marseille 999 274 970 — inscrite au Registre national des entreprises (RNE)', 'SIRET : 999 274 970 00014<br>Code NAF : 4322A — Travaux d’installation d’eau et de gaz<br>N° TVA intracommunautaire : FR55999274970']),
- ('Directeur de la publication', ['Olivier Vlacich, gérant']),
- ('Assurance professionnelle', ['Assurance responsabilité civile décennale : <span class="todo">[assureur]</span>, contrat n° <span class="todo">[à compléter]</span>, couverture géographique : <span class="todo">[à compléter]</span>.']),
- ('Médiation de la consommation', ['En cas de litige, vous pouvez recourir gratuitement au médiateur de la consommation : <span class="todo">[nom du médiateur, adresse, site internet]</span>.']),
- ('Hébergement', ['OVH SAS — 2 rue Kellermann, 59100 Roubaix, France — <a href="https://www.ovhcloud.com">ovhcloud.com</a>']),
- ('Conception et réalisation', ['Cété Studio — <a href="mailto:cetestudio.pro@gmail.com">cetestudio.pro@gmail.com</a>']),
- ('Propriété intellectuelle', ['Le logo, les illustrations et les contenus de ce site sont la propriété d’Olivier le plombier. Toute reproduction sans autorisation est interdite.']),
-]
-PC = [
- ('Responsable du traitement', [f'Olivier le Plombier (SARL), représentée par Olivier Vlacich, gérant — 6 rue Balthazar Dieudé, 13006 Marseille — <a href="mailto:{MAIL}">{MAIL}</a>']),
- ('Données collectées', ['Via le formulaire : nom, téléphone, ville, type de besoin, message et, si vous le souhaitez, une photo. Aucune donnée n’est collectée si vous appelez ou écrivez directement.']),
- ('Pourquoi ?', ['Uniquement pour répondre à votre demande de devis ou de rappel. Base légale : mesures précontractuelles prises à votre demande.']),
- ('Qui y a accès ?', ['Olivier uniquement, ainsi que l’hébergeur du site (OVH) en tant que sous-traitant. Vos données ne sont jamais revendues.']),
- ('Combien de temps ?', ['3 ans à compter de votre dernier contact si aucune prestation n’est réalisée. Les factures sont conservées 10 ans (obligation légale).']),
- ('Vos droits', [f'Vous pouvez accéder à vos données, les corriger, les supprimer, vous opposer à leur traitement ou en demander la portabilité en écrivant à <a href="mailto:{MAIL}">{MAIL}</a>. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).']),
- ('Cookies', ['Ce site ne dépose aucun cookie publicitaire ni de mesure d’audience. Seule une information technique est gardée dans votre navigateur le temps de la visite (pour ne pas rejouer l’animation d’accueil) ; elle ne contient aucune donnée personnelle et s’efface à la fermeture de l’onglet.']),
-]
 
 def notfound():
     return head('Page introuvable — Olivier le plombier', 'Cette page n’existe pas.', 'error', '/404.html') + LOADER + header(False) + f'''<main id="main" class="notfound">
@@ -352,10 +304,14 @@ def notfound():
 
 pages = {
  'index.html': index(),
- 'mentions-legales.html': legal('legal', 'mentions-legales.html', 'Informations légales', 'Mentions légales', 'Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN).', ML),
- 'confidentialite.html': legal('legal', 'confidentialite.html', 'Vos données', 'Confidentialité', 'Comment vos données sont utilisées quand vous contactez Olivier via ce site.', PC),
+ 'mentions-legales.html': legal('legal', 'mentions-legales.html', 'Informations légales', 'Mentions légales', 'Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN).'),
+ 'confidentialite.html': legal('legal', 'confidentialite.html', 'Vos données', 'Confidentialité', 'Comment vos données sont utilisées quand vous contactez Olivier via ce site.'),
  '404.html': notfound(),
 }
+TPL = os.path.join(ROOT, '_app', 'tpl')
+os.makedirs(TPL, exist_ok=True)
+# Icônes réutilisées par PHP (prestations, FAQ)
+json.dump(I, open(os.path.join(ROOT, '_app', 'icons.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 for name, html in pages.items():
-    open(os.path.join(ROOT, name), 'w').write(html)
-    print('écrit', name, len(html))
+    open(os.path.join(TPL, name), 'w', encoding='utf-8').write(html)
+    print('gabarit', name, len(html))
