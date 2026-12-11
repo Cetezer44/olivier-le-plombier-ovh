@@ -19,7 +19,7 @@ SITE = 'https://www.olivierleplombier.fr'
 PRIVE = False
 # ECRAN_NOEL = True : l'écran « Joyeux Noël » s'affiche à la première visite (une fois par onglet), avant le loader.
 # Pour le retirer après les fêtes : passer à False ici et NOEL: false dans assets/js/config.js, puis relancer ce script.
-ECRAN_NOEL = True
+ECRAN_NOEL = False
 NEUTRAL_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/%3E%3C/svg%3E"
 
 def ic(d, cls=''):

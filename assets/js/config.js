@@ -7,7 +7,7 @@
    NOEL: true    → l'écran « Joyeux Noël » s'affiche à la première visite, une fois par onglet,
                    puis le loader se joue. Passer à false pour le retirer après les fêtes.
    ============================================================ */
-window.OLP = { LOCKED: false, NOEL: true, HOLD_MS: 6000 };
+window.OLP = { LOCKED: false, NOEL: false, HOLD_MS: 6000 };
 
 (function () {
   var d = document.documentElement, unlocked = false, seen = false;

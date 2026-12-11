@@ -3,12 +3,11 @@
  * Formulaire « Demander un devis ou un rappel » — Olivier le plombier
  * Envoie la demande par e-mail (HTML + texte brut, photo en pièce jointe) via mail() d'OVH.
  *
- * ⚠️ Destinataire provisoire : cetestudio.pro@gmail.com (phase de test).
- *    À l'ouverture du site, remplacer MAIL_TO par olivierleplombier.contact@gmail.com.
+ * Destinataire : l'adresse de contact d'Olivier (MAIL_TO ci-dessous).
  */
 declare(strict_types=1);
 
-const MAIL_TO     = 'cetestudio.pro@gmail.com';
+const MAIL_TO     = 'olivierleplombier.contact@gmail.com';
 const MAIL_FROM   = 'no-reply@olivierleplombier.fr';   // adresse du domaine : indispensable pour la délivrabilité
 const FROM_NAME   = 'Site Olivier le plombier';
 const SITE_URL    = 'https://www.olivierleplombier.fr';
